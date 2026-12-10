@@ -1,0 +1,224 @@
+/* Leaflet se carga solo a petición. La ubicación personal se usa únicamente
+   en el callback de geolocalización y nunca se persiste, registra o transmite. */
+(() => {
+  'use strict';
+  const $ = (selector) => document.querySelector(selector);
+  const settings = window.CHANCAY_CONFIG.map;
+  const sites = window.CHANCAY_SITES.filter(site => ['preview', 'published'].includes(site.publication));
+  const validPoint = (lat, lng) => Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180;
+  const isLocated = site => site.validation.coordinates === true && Boolean(site.validation.coordinateSource) && Boolean(site.validation.validatedAt) && validPoint(site.latitude, site.longitude);
+  const located = sites.filter(isLocated);
+  const list = $('#site-list');
+  const mapElement = $('#sites-map');
+  let selectedId = sites[0]?.id || null;
+  let map = null, layer = null, libraryPromise = null, initialization = null, tileTimer = null;
+  let libraryReady = false;
+  let nearestId = null;
+  const markers = new Map();
+  const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const status = (message) => { $('#map-status').textContent = message; };
+  function el(tag, className, text) {
+    const node = document.createElement(tag); if (className) node.className = className;
+    if (text !== undefined) node.textContent = text; return node;
+  }
+  function directionUrl(site) {
+    const params = new URLSearchParams({ api: '1', destination: `${site.latitude},${site.longitude}` });
+    return `https://www.google.com/maps/dir/?${params}`;
+  }
+  function makeDirection(site, className = 'site-action') {
+    const link = el('a', className, 'Cómo llegar');
+    if (isLocated(site)) { link.href = directionUrl(site); link.target = '_blank'; link.rel = 'noopener'; link.setAttribute('aria-label', `Cómo llegar a ${site.name} en Google Maps (nueva pestaña)`); }
+    else { link.setAttribute('aria-disabled', 'true'); link.setAttribute('role', 'link'); link.setAttribute('aria-describedby', `pending-${site.id}`); }
+    return link;
+  }
+  function consultLink(site) {
+    const link = el('a', 'text-link light-link', 'Consultar por esta sede');
+    link.href = '#contacto'; link.dataset.siteInquiry = site.id;
+    link.setAttribute('aria-label', `Consultar comercialmente por ${site.name}`); return link;
+  }
+  function buildList() {
+    const fragment = document.createDocumentFragment();
+    for (const site of sites) {
+      const card = el('article', 'location-card'); card.dataset.siteCard = site.id;
+      const heading = el('h3'); const select = el('button', 'location-select');
+      select.type = 'button'; select.dataset.site = site.id; select.setAttribute('aria-controls', 'site-context');
+      select.append(el('span', 'location-name', site.name), el('span', 'location-zone', site.zone)); heading.append(select); card.append(heading);
+      const content = el('div', 'location-content');
+      content.append(el('p', 'location-address', site.validation.address && site.address ? site.address : 'Dirección exacta pendiente de validación.'));
+      const pending = el('p', 'location-validation', isLocated(site) ? 'Ubicación verificada' : 'Ubicación pendiente de validación'); pending.id = `pending-${site.id}`; content.append(pending);
+      const actions = el('div', 'location-actions'); const view = el('button', 'site-action', 'Ver en el mapa');
+      view.type = 'button'; view.dataset.viewSite = site.id; view.disabled = !isLocated(site); view.setAttribute('aria-describedby', pending.id);
+      actions.append(view, makeDirection(site)); content.append(actions, consultLink(site)); card.append(content); fragment.append(card);
+    }
+    list.replaceChildren(fragment);
+  }
+  function renderContext() {
+    const site = sites.find(item => item.id === selectedId);
+    const context = $('#site-context'); context.replaceChildren();
+    if (!site) {
+      const copy = el('div', 'location-context-copy'); copy.append(el('p', 'eyebrow light', 'Presencia estratégica'), el('h3', '', 'Todas las sedes'), el('p', '', `${sites.length} sedes en el alcance inicial. ${located.length} con ubicación verificada para el mapa.`)); context.append(copy); return;
+    }
+    if (site.photos[0]) {
+      const img = el('img'); img.src = site.photos[0].src; img.alt = site.photos[0].alt;
+      img.width = 144; img.height = 144; img.loading = 'lazy'; context.append(img);
+    }
+    const copy = el('div', 'location-context-copy');
+    copy.append(el('p', 'eyebrow light', site.zone), el('h3', '', site.name));
+    copy.append(el('p', '', site.validation.services && site.services.length ? `Servicios confirmados: ${site.services.join(' · ')}` : 'Consulta al equipo comercial los servicios y la disponibilidad para tu operación.'));
+    if (site.validation.capacities && site.capacities.length) copy.append(el('p', '', `Capacidades confirmadas: ${site.capacities.join(' · ')}`));
+    for (const advantage of site.advantages.filter(item => item.verified && item.source)) copy.append(el('p', '', advantage.text));
+    copy.append(el('small', '', 'Fotografía del sitio oficial. Asociación a la sede por confirmar.')); context.append(copy);
+  }
+  function updateSelection() {
+    for (const card of list.querySelectorAll('[data-site-card]')) {
+      const active = card.dataset.siteCard === selectedId;
+      card.classList.toggle('is-selected', active); card.classList.toggle('is-nearest', card.dataset.siteCard === nearestId);
+      card.querySelector('[data-site]').setAttribute('aria-pressed', String(active));
+    }
+    for (const [id, marker] of markers) {
+      const icon = marker.getElement(); if (!icon) continue;
+      icon.classList.toggle('is-selected', id === selectedId); icon.setAttribute('aria-pressed', String(id === selectedId)); marker.setZIndexOffset(id === selectedId ? 1000 : 0);
+    }
+    renderContext();
+  }
+  function fitAll() {
+    if (!map) return;
+    if (located.length) map.fitBounds(located.map(site => [site.latitude, site.longitude]), { padding: [45, 45], maxZoom: settings.siteZoom, animate: false });
+    else map.setView(settings.overviewCenter, settings.overviewZoom, { animate: false });
+  }
+  function focusSelected() {
+    if (!map) return;
+    const site = sites.find(item => item.id === selectedId);
+    if (site && isLocated(site)) { map.setView([site.latitude, site.longitude], settings.siteZoom, { animate: !reducedMotion() }); markers.get(site.id)?.openPopup(); }
+    else { map.closePopup(); fitAll(); }
+    updateSelection();
+  }
+  function selectSite(id) {
+    selectedId = id; updateSelection(); focusSelected();
+    const site = sites.find(item => item.id === id);
+    $('#selection-status').textContent = site ? `${site.name} seleccionada. ${isLocated(site) ? 'Ubicación verificada.' : 'Sin marcador ni indicaciones hasta validar sus coordenadas.'}` : 'Vista de todas las sedes.';
+  }
+  function loadLibrary() {
+    if (libraryReady) return Promise.resolve();
+    if (libraryPromise) return libraryPromise;
+    libraryPromise = Promise.all([
+      new Promise((resolve, reject) => {
+        if (document.querySelector('link[data-leaflet-ready]')) { resolve(); return; }
+        const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = settings.stylesheetPath;
+        const timeout = setTimeout(() => { css.remove(); reject(new Error('Stylesheet timeout')); }, 10000);
+        css.onload = () => { clearTimeout(timeout); css.dataset.leafletReady = 'true'; resolve(); }; css.onerror = () => { clearTimeout(timeout); css.remove(); reject(new Error('Stylesheet unavailable')); };
+        document.head.insertBefore(css, document.querySelector('link[href="css/sites-map.css"]'));
+      }),
+      new Promise((resolve, reject) => {
+        if (window.L) { resolve(); return; }
+        const script = document.createElement('script'); script.src = settings.libraryPath;
+        const timeout = setTimeout(() => { script.remove(); reject(new Error('Library timeout')); }, 10000);
+        script.onload = () => { clearTimeout(timeout); window.L ? resolve() : reject(new Error('Leaflet unavailable')); }; script.onerror = () => { clearTimeout(timeout); script.remove(); reject(new Error('Library unavailable')); }; document.head.append(script);
+      })
+    ]).then(() => { libraryReady = true; }).catch(error => { libraryPromise = null; throw error; });
+    return libraryPromise;
+  }
+  function tileFailure() {
+    clearTimeout(tileTimer); $('#map-retry').hidden = false;
+    status('El fondo cartográfico no está disponible. Puedes seleccionar sedes y consultar al equipo comercial. Las rutas verificadas siguen disponibles.');
+    mapElement.classList.add('map-unavailable');
+  }
+  function connectTiles() {
+    if (layer) map.removeLayer(layer);
+    clearTimeout(tileTimer); $('#map-retry').hidden = true; mapElement.classList.remove('map-unavailable');
+    let loaded = 0, failed = 0;
+    status('Cargando cartografía de OpenStreetMap…');
+    layer = window.L.tileLayer(settings.tileUrl, { attribution: settings.attribution, maxZoom: settings.maxZoom, minZoom: settings.minZoom, keepBuffer: 1, updateWhenIdle: true });
+    layer.on('loading', () => { clearTimeout(tileTimer); tileTimer = setTimeout(tileFailure, 12000); });
+    layer.on('tileload', () => { loaded++; });
+    layer.on('tileerror', () => { failed++; });
+    layer.on('load', () => {
+      clearTimeout(tileTimer);
+      if (!loaded) { tileFailure(); return; }
+      if (failed) { $('#map-retry').hidden = false; status('Parte de la cartografía no está disponible. La selección de sedes sigue funcionando.'); }
+      else { status(located.length ? 'Mapa disponible. Selecciona una sede o un marcador.' : 'Vista regional de Lima y Callao. No se muestran marcadores: las coordenadas de las sedes están pendientes.'); }
+    });
+    layer.addTo(map);
+  }
+  async function ensureMap() {
+    if (map) return true;
+    if (initialization) return initialization;
+    initialization = (async () => {
+      if (!['http:', 'https:'].includes(location.protocol)) { status('Para abrir el mapa, inicia el servidor local indicado en README y accede mediante localhost. La selección manual de sedes sigue disponible.'); return false; }
+      $('#load-map').disabled = true; $('#load-map').textContent = 'Cargando mapa…';
+      try {
+        await loadLibrary();
+        $('#map-placeholder').hidden = true; mapElement.hidden = false;
+        map = window.L.map(mapElement, { scrollWheelZoom: false, zoomControl: false, minZoom: settings.minZoom, maxZoom: settings.maxZoom, zoomAnimation: !reducedMotion(), fadeAnimation: !reducedMotion(), markerZoomAnimation: !reducedMotion() });
+        map.setView(settings.overviewCenter, settings.overviewZoom, { animate: false });
+        window.L.control.zoom({ position: 'topright', zoomInTitle: 'Acercar mapa', zoomOutTitle: 'Alejar mapa' }).addTo(map);
+        map.attributionControl.setPrefix('<a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>');
+        for (const site of located) {
+          const icon = window.L.divIcon({ className: 'site-marker', html: '<span aria-hidden="true"></span>', iconSize: [36, 44], iconAnchor: [18, 42], popupAnchor: [0, -40] });
+          const marker = window.L.marker([site.latitude, site.longitude], { icon, title: site.name, alt: site.name, keyboard: true });
+          const popup = el('div', 'site-popup'); popup.append(el('strong', '', site.name), el('p', '', site.validation.address && site.address ? site.address : site.zone), makeDirection(site), consultLink(site));
+          marker.bindPopup(popup, { autoPan: false, closeButton: true, maxWidth: 245 });
+          marker.on('click', () => selectSite(site.id)); marker.addTo(map); markers.set(site.id, marker);
+          const markerElement = marker.getElement();
+          markerElement?.setAttribute('role', 'button');
+          markerElement?.setAttribute('aria-label', `Seleccionar ${site.name}`);
+          markerElement?.addEventListener('keydown', event => {
+            if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); event.stopPropagation(); selectSite(site.id); }
+          });
+          marker.on('popupopen', () => marker.getPopup().getElement()?.querySelector('.leaflet-popup-close-button')?.setAttribute('aria-label', 'Cerrar información de la sede'));
+        }
+        fitAll(); focusSelected(); connectTiles();
+        new ResizeObserver(() => map?.invalidateSize({ pan: false })).observe(mapElement);
+        return true;
+      } catch (_) {
+        map?.remove(); map = null; markers.clear(); mapElement.hidden = true; $('#map-placeholder').hidden = false;
+        status('No se pudo cargar el mapa. Puedes reintentarlo o continuar con la lista de sedes y la consulta comercial.'); return false;
+      } finally { $('#load-map').disabled = false; $('#load-map').textContent = 'Cargar mapa'; }
+    })();
+    const result = await initialization; initialization = null; return result;
+  }
+  function distanceKm(lat1, lon1, lat2, lon2) {
+    const rad = value => value * Math.PI / 180;
+    const a = Math.sin(rad(lat2 - lat1) / 2) ** 2 + Math.cos(rad(lat1)) * Math.cos(rad(lat2)) * Math.sin(rad(lon2 - lon1) / 2) ** 2;
+    return 6371.0088 * 2 * Math.atan2(Math.sqrt(Math.min(1, a)), Math.sqrt(Math.max(0, 1 - a)));
+  }
+  function findNearest() {
+    const geoStatus = $('#geo-status'); const button = $('#find-nearest');
+    if (!located.length) { geoStatus.textContent = 'Aún no hay coordenadas verificadas para calcular la sede más cercana. No solicitaremos tu ubicación. Puedes elegir una sede y consultar al equipo comercial.'; return; }
+    if (!window.isSecureContext || !['https:', 'http:'].includes(location.protocol)) { geoStatus.textContent = 'La ubicación requiere HTTPS o localhost. Puedes seguir seleccionando sedes manualmente.'; return; }
+    if (!navigator.geolocation) { geoStatus.textContent = 'Tu navegador no ofrece geolocalización. Selecciona una sede manualmente.'; return; }
+    button.disabled = true; geoStatus.textContent = 'Esperando tu permiso para consultar la ubicación…';
+    navigator.geolocation.getCurrentPosition(position => {
+      button.disabled = false;
+      const { latitude, longitude, accuracy } = position.coords;
+      if (!validPoint(latitude, longitude)) { geoStatus.textContent = 'No pudimos obtener una ubicación válida. Selecciona una sede manualmente.'; return; }
+      const nearest = located.map(site => ({ site, km: distanceKm(latitude, longitude, site.latitude, site.longitude) })).sort((a, b) => a.km - b.km)[0];
+      nearestId = nearest.site.id; selectSite(nearest.site.id);
+      const formatted = new Intl.NumberFormat('es-PE', { maximumFractionDigits: 1 }).format(nearest.km);
+      geoStatus.textContent = `${nearest.site.name}: aproximadamente ${formatted} km en línea recta. Es la más cercana entre las sedes con coordenadas verificadas; no es distancia por carretera ni tiempo de viaje.${accuracy > 1000 ? ' La ubicación del dispositivo tiene baja precisión.' : ''}`;
+      // No se centra el mapa en el visitante ni se envía su posición al proveedor.
+      ensureMap();
+    }, error => {
+      button.disabled = false;
+      geoStatus.textContent = ({ 1: 'No autorizaste el acceso a tu ubicación.', 2: 'No pudimos obtener tu ubicación.', 3: 'Se agotó el tiempo para obtener tu ubicación.' }[error.code] || 'La geolocalización no está disponible.') + ' Puedes seleccionar una sede manualmente.';
+    }, { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 });
+  }
+  list.addEventListener('click', async event => {
+    const selection = event.target.closest('[data-site]'); if (selection) selectSite(selection.dataset.site);
+    const view = event.target.closest('[data-view-site]');
+    if (view && !view.disabled) { selectSite(view.dataset.viewSite); if (await ensureMap()) { focusSelected(); mapElement.scrollIntoView({ block: 'center', behavior: reducedMotion() ? 'auto' : 'smooth' }); mapElement.focus({ preventScroll: true }); } }
+  });
+  $('#load-map').addEventListener('click', ensureMap);
+  $('#all-sites').addEventListener('click', async () => { nearestId = null; selectSite(null); if (await ensureMap()) { map.closePopup(); fitAll(); } });
+  $('#map-retry').addEventListener('click', () => map ? connectTiles() : ensureMap());
+  $('#find-nearest').addEventListener('click', findNearest);
+  document.addEventListener('click', event => {
+    const link = event.target.closest('[data-site-inquiry]'); if (!link) return;
+    const site = sites.find(item => item.id === link.dataset.siteInquiry); if (!site) return;
+    $('#inquiry-site').value = site.id; $('#site-inquiry-label').textContent = site.name; $('#site-inquiry').hidden = false;
+    $('#form-status').hidden = true;
+  });
+  $('#clear-site-inquiry').addEventListener('click', () => { $('#inquiry-site').value = ''; $('#site-inquiry').hidden = true; $('#service').focus(); });
+  $('#quote-form').addEventListener('reset', () => { $('#site-inquiry').hidden = true; });
+  buildList(); updateSelection();
+})();
