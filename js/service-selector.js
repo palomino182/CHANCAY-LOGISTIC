@@ -2,25 +2,14 @@
   'use strict';
   function initSelector() {
   const catalog = window.CHANCAY_SERVICES;
-  const company = window.CHANCAY_CONFIG.company;
+  const contact = window.ChancayContact;
   const section = document.querySelector('#selector-soluciones');
   const $ = selector => section.querySelector(selector);
   const form = document.querySelector('#quote-form');
   const services = catalog.services.filter(service => service.enabled);
   let selectedService = null, selectedMode = null;
-  const icons = {
-    document: 'M7 3h8l4 4v14H5V3h2 M14 3v5h5 M8 12h8 M8 16h6',
-    warehouse: 'M3 21V8l9-5 9 5v13 M7 21V11h10v10 M7 15h10 M7 18h10',
-    truck: 'M2 5h12v12H2Z M14 10h4l4 4v3h-8 M5 17a2 2 0 1 0 4 0 M16 17a2 2 0 1 0 4 0',
-    plane: 'm3 10 7 2 7-7c3-3 5-2 2 1l-6 8 1 7-3 1-3-6-5-3Z',
-    shield: 'M12 3 3 6v6c0 5 9 9 9 9s9-4 9-9V6Z M8 12l3 3 5-6'
-  };
   const el = (tag, className, text) => { const node = document.createElement(tag); if (className) node.className = className; if (text !== undefined) node.textContent = text; return node; };
-  function icon(name) {
-    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('aria-hidden', 'true'); svg.classList.add('need-icon');
-    const path = document.createElementNS(svg.namespaceURI, 'path'); path.setAttribute('d', icons[name] || icons.document); svg.append(path); return svg;
-  }
+  const icon = name => window.CHANCAY_ICONS.element(name, 'need-icon');
   function range(mode) {
     if (mode.minC === null && mode.maxC === null) return '';
     if (mode.minC === null) return `Hasta ${mode.maxC} °C`;
@@ -71,11 +60,11 @@
     for (const channel of catalog.channels.filter(item => item.enabled && (!selectedService || selectedService.channels.includes(item.id)))) {
       // Nuevos canales se incorporan mediante un adaptador aquí, sin duplicar servicios.
       if (!['whatsapp', 'quote'].includes(channel.id)) continue;
-      const enabled = ready() && (channel.id !== 'whatsapp' || company.whatsapp.confirmed);
+      const enabled = ready() && (channel.id !== 'whatsapp' || Boolean(contact.whatsapp));
       const link = el('a', channel.id === 'whatsapp' ? 'button need-primary' : 'need-quote', channel.label);
       link.id = `need-${channel.id}`; link.dataset.needChannel = channel.id;
       if (enabled) {
-        if (channel.id === 'whatsapp') { link.href = `https://wa.me/${company.phone.e164.replace(/\D/g, '')}?text=${encodeURIComponent(message())}`; link.target = '_blank'; link.rel = 'noopener'; }
+        if (channel.id === 'whatsapp') { link.href = contact.whatsappUrl(message()); link.target = '_blank'; link.rel = 'noopener'; }
         else link.href = '#contacto';
       } else { link.setAttribute('role', 'link'); link.setAttribute('aria-disabled', 'true'); link.tabIndex = -1; }
       actions.append(link);
@@ -83,7 +72,7 @@
     $('#need-message').textContent = ready() ? message() : '';
     $('#need-message-preview').hidden = !ready();
     if (!ready()) $('#need-message-preview').open = false;
-    $('#need-next-step').textContent = !selectedService ? 'Selecciona una necesidad para preparar tu consulta.' : !ready() ? 'Elige una modalidad de almacenamiento para continuar.' : company.whatsapp.confirmed ? 'Tu consulta está lista. Elige cómo quieres continuar.' : 'WhatsApp está pendiente de confirmación. Puedes preparar una cotización.';
+    $('#need-next-step').textContent = !selectedService ? 'Selecciona una necesidad para preparar tu consulta.' : !ready() ? 'Elige una modalidad de almacenamiento para continuar.' : Boolean(contact.whatsapp) ? 'Tu consulta está lista. Elige cómo quieres continuar.' : 'WhatsApp está pendiente de confirmación. Puedes preparar una cotización.';
   }
   function renderDetail() {
     $('#need-detail-title').textContent = selectedService?.title || 'Hablemos de tu operación.';

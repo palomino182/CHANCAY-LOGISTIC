@@ -1,6 +1,29 @@
 # CHANCAY LOGISTIC — Digital Experience 2027
 
-Draft 01.3 · Soluciones logísticas integradas · 5 de diciembre de 2026.
+**Draft 01.6 — Activación comercial permanente** · 16 de diciembre de 2026.
+
+Franja comercial permanente (ámbar) en index.html y etica.html: arriba e independiente de la cabecera en escritorio y tablet, abajo en móvil. Incluye mensajes según la sección visitada, cotización y WhatsApp contextuales, campañas administrables desde `js/promotions-data.js` (ninguna activa) y analítica local v4 de impresiones y clics. Sustituye al botón flotante de WhatsApp y a la franja de borrador; la versión figura en el pie.
+
+Consulta la [implementación 01.6](docs/draft-01.6/technical.md), [cómo configurar campañas](docs/draft-01.6/campaigns.md), la [analítica v4](docs/draft-01.6/analytics.md), la [validación](docs/draft-01.6/validation.md) y la [información pendiente de Marketing](docs/draft-01.6/pending-validation.md).
+
+### Historial: Draft 01.5
+
+**Ética y confianza corporativa.** Nueva página `etica.html` («Ética y datos» en el menú y el pie): tres pilares basados solo en fuentes oficiales, la Política de Privacidad oficial y una sección de documentación preparada para Código de Ética, Política de Seguridad de la Información, certificaciones y canal ético, que se publican solo al confirmarse en `js/ethics-data.js`. La página principal conserva la compactación del Draft 01.4.
+
+Consulta la [implementación 01.5](docs/draft-01.5/technical.md), la [validación](docs/draft-01.5/validation.md) y la [información pendiente de Marketing consolidada](docs/draft-01.5/pending-validation.md).
+
+### Historial: Draft 01.4
+
+**Optimización de experiencia y conversión comercial.** Página principal un 39,5 % más corta en móvil (390 px) y un 35 % en escritorio (1440 px). Incluye:
+- soluciones integradas como bloque principal y unidades de negocio en cuadrícula compacta;
+- WhatsApp flotante tras la portada y mensajes contextuales por unidad, sede y canal;
+- canales corporativos centralizados con publicación solo de datos confirmados;
+- video institucional por sede bajo demanda, preparado para recibir el material oficial;
+- analítica local `schemaVersion 3`, sin rastreadores.
+
+Consulta la [implementación 01.4](docs/draft-01.4/technical.md), la [analítica](docs/draft-01.4/analytics.md), la [información pendiente de Marketing](docs/draft-01.4/pending-validation.md) y la [validación con alturas antes/después](docs/draft-01.4/validation.md).
+
+### Historial: Draft 01.3
 
 Cuatro propuestas comerciales, con protagonismo de Logística Integral 360°, servicios asociados ajustables, cotización editable y WhatsApp contextual. Promoción preparada e inactiva. Consulta la [implementación 01.3](docs/draft-01.3/technical.md), las [validaciones pendientes](docs/draft-01.3/pending-validation.md) y los [resultados de pruebas](docs/draft-01.3/validation.md).
 
@@ -30,8 +53,12 @@ No hay coordenadas de sedes verificadas todavía: el mapa ofrece un encuadre reg
 - `js/service-selector.js`: selección progresiva, mensajes codificados, reinicio y contexto para cotización. Renderizado diferido al acercarse a la sección.
 - `js/commercial-events.js`: eventos locales sin red, almacenamiento, datos personales ni analítica; clic no equivale a lead confirmado. UTMs reservadas en null.
 
-- `js/config.js`: única fuente corporativa y configuración del proveedor cartográfico. Después de editar, ejecutar `npm run sync` para regenerar el HTML estático. El runtime también actualiza los enlaces desde esta fuente.
-- `js/sites-data.js`: catálogo independiente, publicación y evidencia de validación por sede.
+- `js/config.js`: única fuente corporativa (Draft 01.4): teléfonos, WhatsApp, correos, redes sociales, mensajes de WhatsApp y opción de analítica. Solo se publica lo marcado `confirmed: true`. También contiene la configuración del proveedor cartográfico.
+- `js/promotions-data.js`, `js/activation-bar.js`: barra comercial, mensajes por sección y campañas (guía en `docs/draft-01.6/campaigns.md`).
+- `js/ethics-data.js`, `js/ethics.js`: documentos, certificaciones, canal ético y pilares de `etica.html` (reglas en `docs/draft-01.5/technical.md`).
+- `partials/header.html`, `partials/footer.html`: cabecera y pie comunes; `npm run sync` los inserta en ambas páginas.
+- `js/contact.js`, `js/icons.js`: canales derivados de la configuración e iconografía compartida (navegador y `sync`).
+- `js/sites-data.js`: dirección, coordenadas, fotos y `video` de cada sede (formato en `docs/draft-01.4/technical.md`). Después de editar, ejecutar `npm run sync` para regenerar el HTML estático. El runtime también actualiza los enlaces desde esta fuente.
 - `docs/draft-01.1/technical.md`: implementación, fuentes, requisitos y archivos modificados.
 - `docs/draft-01.1/pending-validation.md`: información necesaria para activar ubicaciones reales.
 - `docs/draft-01.1/validation.md`: resultados, comparación Lighthouse y límites de las pruebas.
@@ -65,6 +92,12 @@ npm start
 npm test
 npm run test:map
 npm run test:selector
+npm run test:solutions
+npm run test:conversion
+npm run test:ethics
+npm run test:activation
+npm run measure -- after-01.6
+npm run measure -- etica-01.6 etica.html
 node tools/sync-config.cjs --check
 ```
 

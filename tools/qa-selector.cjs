@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const sharp = require('sharp');
 const catalog = require('../js/services-data.js');
 const config = require('../js/config.js');
-const OUT = 'docs/draft-01.3';
+const OUT = 'docs/draft-01.6';
 (async () => {
  const browser = await chromium.launch({executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true});
  const context = await browser.newContext({reducedMotion:'reduce'}); const page = await context.newPage();
@@ -19,7 +19,7 @@ const OUT = 'docs/draft-01.3';
  assert.equal(await page.locator('[name="logistics-need"]').count(),5);
  assert.equal(await page.locator('#need-whatsapp').getAttribute('href'),null);
  assert.equal(await page.locator('#storage-group').isVisible(),false);
- assert.equal(await page.locator('#soluciones').evaluate(n=>Boolean(n.nextElementSibling?.id==='soluciones-integradas')),true);
+ assert.equal(await page.locator('#soluciones-integradas').evaluate(n=>n.nextElementSibling?.id),'soluciones');assert.equal(await page.locator('#soluciones').evaluate(n=>n.nextElementSibling?.id),'specific-service-selector');
  assert.equal(await page.locator('#selector-soluciones').evaluate(n=>n.parentElement.nextElementSibling?.id),'sedes');
  for(const service of catalog.services) {
   await page.locator(`label[for="need-${service.id}"]`).click();
@@ -74,7 +74,7 @@ const OUT = 'docs/draft-01.3';
  const changed=structuredClone(catalog);changed.services[0].enabled=false;changed.storageModalities[0].enabled=false;
  changed.services.push({...changed.services[2],id:'qa-new-service',title:'Servicio adicional QA',inquiryText:'una consulta QA & especial'});
  await variant.route('**/js/services-data.js',r=>r.fulfill({contentType:'text/javascript',body:`window.CHANCAY_SERVICES=${JSON.stringify(changed)};`}));
- await variant.route('**/js/config.js',r=>r.fulfill({contentType:'text/javascript',body:`window.CHANCAY_CONFIG=${JSON.stringify({...config,company:{...config.company,whatsapp:{confirmed:false}}})};`}));
+ await variant.route('**/js/config.js',r=>r.fulfill({contentType:'text/javascript',body:`window.CHANCAY_CONFIG=${JSON.stringify({...config,contact:{...config.contact,whatsapp:{...config.contact.whatsapp,confirmed:false}}})};`}));
  await variant.goto('http://127.0.0.1:4173');await variant.locator('#specific-service-selector').evaluate(n=>n.open=true); await variant.locator('#selector-soluciones').scrollIntoViewIfNeeded();await variant.waitForSelector('[name="logistics-need"]');assert.equal(await variant.locator('#need-customs-import').count(),0);await variant.locator('label[for="need-qa-new-service"]').click();assert.equal(await variant.locator('#need-whatsapp').getAttribute('href'),null);assert.equal(await variant.locator('#need-quote').getAttribute('href'),'#contacto');await variant.locator('label[for="need-warehousing"]').click();assert.equal(await variant.locator('#mode-ambient').count(),0);await variantContext.close();
  checks.push('Catalog extension/disabled service/disabled modality without HTML edits; unconfirmed WhatsApp gate with quote fallback');
  assert.deepEqual(errors,[]);assert.ok(responsive.every(r=>!r.axeViolations.length));

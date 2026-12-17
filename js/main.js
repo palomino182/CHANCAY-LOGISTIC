@@ -1,20 +1,54 @@
-/* Draft 01.1: browser-only interactions. No persistence or network submission. */
+/* Draft 01.4–01.6: interacciones del navegador, compartidas por index.html y etica.html.
+   Sin persistencia ni envío por red. */
 (() => {
   'use strict';
   const $ = (selector) => document.querySelector(selector);
+  const contact = window.ChancayContact;
+  const events = window.ChancayCommercialEvents;
+
+  /* Canales oficiales desde js/config.js (el HTML estático ya los trae vía npm run sync). */
   function initCorporate() {
-    const company = window.CHANCAY_CONFIG.company;
-    const values = { name: company.name, ruc: company.ruc, email: company.email, phone: company.phone.display };
-    const links = { phone: 'tel:' + company.phone.e164, email: 'mailto:' + company.email, website: company.website, whatsapp: 'https://wa.me/' + company.phone.e164.replace(/\D/g, '') };
-    document.querySelectorAll('[data-company-text]').forEach(node => { node.textContent = values[node.dataset.companyText]; });
+    document.querySelectorAll('[data-contact-channels]').forEach(node => { node.innerHTML = contact.channelsHtml(); });
+    document.querySelectorAll('[data-social-links]').forEach(node => { node.innerHTML = contact.socialHtml(); });
+    document.querySelectorAll('[data-company-text]').forEach(node => { node.textContent = contact.texts[node.dataset.companyText]; });
     document.querySelectorAll('[data-company-link]').forEach(node => {
+      if (node.dataset.channelId || node.dataset.siteId) return; // enlaces con canal o sede concretos ya resueltos
       const key = node.dataset.companyLink;
-      if (key === 'whatsapp' && !company.whatsapp.confirmed) { node.hidden = true; node.removeAttribute('href'); return; }
-      node.hidden = false; node.href = links[key];
-      if (node.dataset.companyLabel) node.textContent = values[node.dataset.companyLabel];
+      let href = contact.links[key];
+      if (key === 'whatsapp' && href) href = contact.whatsappUrl(contact.message(node.dataset.waContext || 'general'));
+      if (!href) { node.hidden = true; node.removeAttribute('href'); return; }
+      node.hidden = false; node.href = href;
+      if (node.dataset.companyLabel) node.textContent = contact.texts[node.dataset.companyLabel];
     });
-    document.querySelectorAll('[data-official-path]').forEach(node => { node.href = new URL(node.dataset.officialPath, company.website).href; });
+    document.querySelectorAll('[data-official-path]').forEach(node => { node.href = new URL(node.dataset.officialPath, window.CHANCAY_CONFIG.company.website).href; });
   }
+
+  /* Analítica local por delegación. Los componentes con lógica propia (soluciones integradas,
+     selector, barra comercial de js/activation-bar.js) emiten sus eventos y no usan estos atributos, por lo que no hay duplicados. */
+  function placementOf(node) {
+    const explicit = node.closest('[data-placement]')?.dataset.placement;
+    if (explicit) return explicit;
+    if (node.closest('.header')) return 'header';
+    if (node.closest('footer')) return 'footer';
+    return node.closest('section[id]')?.id || 'page';
+  }
+  function initAnalytics() {
+    document.addEventListener('click', event => {
+      const link = event.target.closest('a'); if (!link || link.getAttribute('aria-disabled') === 'true') return;
+      const placement = placementOf(link);
+      const key = link.dataset.companyLink;
+      if (key === 'whatsapp') events.emit('whatsapp_clicked', { placement, messageContext: link.dataset.waContext || 'general', unitId: link.dataset.unit, siteId: link.dataset.siteId }, 'whatsapp');
+      else if (key === 'phone' || key === 'email') events.emit('contact_channel_clicked', { placement }, key);
+      else if (link.dataset.companySocial) events.emit('contact_channel_clicked', { placement, socialNetwork: link.dataset.companySocial }, 'social');
+      else if (link.matches('[data-quote-cta], [data-site-inquiry]')) events.emit('quote_clicked', { placement, unitId: link.dataset.unit, siteId: link.dataset.siteInquiry }, 'quote');
+      else if (link.dataset.documentId || link.dataset.certificationId) events.emit('document_opened', { placement, documentId: link.dataset.documentId, certificationId: link.dataset.certificationId });
+      else if (link.dataset.ethicsChannel) events.emit('ethics_channel_clicked', { placement });
+    });
+    document.querySelectorAll('[data-unit-card]').forEach(card => {
+      card.querySelector('details')?.addEventListener('toggle', event => { if (event.target.open) events.emit('service_interest', { unitId: card.dataset.unitCard, placement: 'soluciones' }); });
+    });
+  }
+
   function initNavigation() {
     const toggle = $('.menu-toggle'); const nav = $('#navigation');
     const close = () => { toggle.setAttribute('aria-expanded', 'false'); nav.classList.remove('is-open'); };
@@ -26,6 +60,7 @@
   }
   function initQuoteForm() {
     const form = $('#quote-form'); const status = $('#form-status'); let attempted = false;
+    if (!form) return; // páginas sin formulario (etica.html)
     const fields = [...form.querySelectorAll('[required]')];
     function validate(field) {
       let error = '';
@@ -39,10 +74,21 @@
     form.addEventListener('submit', (event) => {
       event.preventDefault(); attempted = true; status.hidden = true;
       const results = fields.map(validate); if (results.includes(false)) { fields[results.indexOf(false)].focus(); return; }
+      /* Solo identificadores de catálogo: ningún valor escrito por la persona. */
+      const unit = window.CHANCAY_SERVICES.businessUnits.find(item => item.quoteFormValue === $('#service').value);
+      events.emit('quote_submitted', { placement: 'contacto', unitId: unit?.id, solutionId: $('#solution-id').value || null, serviceId: $('#commercial-service-id').value || null, siteId: $('#inquiry-site').value || null }, 'quote');
       status.textContent = 'Demostración completada. Los datos no han sido enviados ni guardados. En la versión final, tu solicitud llegará al equipo comercial.';
       status.hidden = false; status.focus(); form.reset(); attempted = false; fields.forEach(field => field.removeAttribute('aria-invalid'));
     });
   }
+  /* Draft 01.6: la barra comercial ya funciona desde el HTML estático (mensaje general y enlaces).
+     Su comportamiento dinámico (contexto, campañas, analítica) se carga tras el evento load para no
+     competir con la portada en la ruta crítica. */
+  function loadActivationBar() {
+    const add = src => new Promise((resolve, reject) => { const s = document.createElement('script'); s.src = src; s.onload = resolve; s.onerror = reject; document.body.append(s); });
+    const start = () => (window.CHANCAY_ACTIVATION ? Promise.resolve() : add('js/promotions-data.js')).then(() => add('js/activation-bar.js')).catch(() => {});
+    if (document.readyState === 'complete') start(); else addEventListener('load', start, { once: true });
+  }
   $('#year').textContent = new Intl.DateTimeFormat('es-PE', { year: 'numeric', timeZone: 'America/Lima' }).format(new Date());
-  initCorporate(); initNavigation(); initQuoteForm();
+  initCorporate(); initAnalytics(); initNavigation(); initQuoteForm(); if (document.querySelector('[data-activation-bar]')) loadActivationBar();
 })();

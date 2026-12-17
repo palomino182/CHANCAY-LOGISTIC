@@ -1,6 +1,6 @@
 {
   "name": "chancay-logistic-draft-01",
-  "version": "1.3.0",
+  "version": "1.6.0",
   "private": true,
   "scripts": {
     "start": "node tools/serve.cjs",
@@ -8,7 +8,11 @@
     "sync": "node tools/sync-config.cjs",
     "test:map": "node tools/qa-map.cjs",
     "test:selector": "node tools/qa-selector.cjs",
-    "test:solutions": "node tools/qa-solutions.cjs"
+    "test:solutions": "node tools/qa-solutions.cjs",
+    "test:conversion": "node tools/qa-conversion.cjs",
+    "measure": "node tools/measure-heights.cjs",
+    "test:ethics": "node tools/qa-ethics.cjs",
+    "test:activation": "node tools/qa-activation.cjs"
   },
   "devDependencies": {
     "playwright": "1.65.2",

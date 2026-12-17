@@ -1,5 +1,7 @@
 /* Leaflet se carga solo a petición. La ubicación personal se usa únicamente
-   en el callback de geolocalización y nunca se persiste, registra o transmite. */
+   en el callback de geolocalización y nunca se persiste, registra o transmite.
+   Draft 01.4: panel visual por sede (fotografía de portada y video institucional bajo
+   demanda, sin reproducción automática ni precarga) y lista compacta tipo acordeón. */
 (() => {
   'use strict';
   const $ = (selector) => document.querySelector(selector);
@@ -17,6 +19,16 @@
   const markers = new Map();
   const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   const status = (message) => { $('#map-status').textContent = message; };
+  const events = window.ChancayCommercialEvents;
+  /* Solo archivos alojados en el sitio. Si el video no es válido, se muestra únicamente la fotografía. */
+  const localVideo = /^assets\/video\/[\w.-]+$/;
+  const hasVideo = site => Boolean(site.video && typeof site.video.title === 'string' && site.video.title.trim() && Array.isArray(site.video.sources) && site.video.sources.length &&
+    site.video.sources.every(source => typeof source.src === 'string' && localVideo.test(source.src) && ['video/mp4', 'video/webm'].includes(source.type)) &&
+    (!site.video.poster || localVideo.test(site.video.poster) || /^assets\/images\/[\w.-]+$/.test(site.video.poster)));
+  function durationText(iso) {
+    const match = /^PT(?:(\d+)M)?(?:(\d+)S)?$/.exec(iso || ''); if (!match || (!match[1] && !match[2])) return '';
+    return [match[1] && `${Number(match[1])} min`, match[2] && `${Number(match[2])} s`].filter(Boolean).join(' ');
+  }
   function el(tag, className, text) {
     const node = document.createElement(tag); if (className) node.className = className;
     if (text !== undefined) node.textContent = text; return node;
@@ -52,24 +64,56 @@
     }
     list.replaceChildren(fragment);
   }
+  function playVideo(site, figure) {
+    const video = el('video', 'site-video'); video.controls = true; video.preload = 'none'; video.playsInline = true;
+    video.poster = site.video.poster || site.photos[0]?.src || ''; video.setAttribute('aria-label', site.video.title);
+    for (const item of site.video.sources) { const source = el('source'); source.src = item.src; source.type = item.type; video.append(source); }
+    const captions = site.video.captions;
+    if (captions?.src && localVideo.test(captions.src)) { const track = el('track'); track.kind = 'captions'; track.src = captions.src; track.srclang = captions.srclang || 'es'; track.label = captions.label || 'Español'; track.default = true; video.append(track); }
+    video.addEventListener('play', () => events.emit('site_video_played', { siteId: site.id, placement: 'sedes' }));
+    video.addEventListener('ended', () => events.emit('site_video_completed', { siteId: site.id, placement: 'sedes' }));
+    figure.replaceChildren(video); figure.classList.add('is-playing');
+    video.focus(); video.play().catch(() => {});
+  }
+  function siteMedia(site) {
+    const photo = site.photos[0]; const video = hasVideo(site);
+    const cover = video && site.video.poster ? site.video.poster : photo?.src;
+    if (!cover) return null;
+    const figure = el('figure', 'site-media');
+    const img = el('img'); img.src = cover; img.alt = photo?.alt || ''; img.width = 1254; img.height = 940; img.loading = 'lazy'; img.decoding = 'async';
+    figure.append(img);
+    if (video) {
+      const duration = durationText(site.video.duration);
+      const play = el('button', 'site-play'); play.type = 'button';
+      play.setAttribute('aria-label', `Reproducir video: ${site.video.title}${duration ? `, ${duration}` : ''}`);
+      play.append(window.CHANCAY_ICONS.element('play', 'site-play-icon'), el('span', '', duration ? `Ver video · ${duration}` : 'Ver video'));
+      play.addEventListener('click', () => playVideo(site, figure)); figure.append(play);
+    }
+    return figure;
+  }
   function renderContext() {
     const site = sites.find(item => item.id === selectedId);
     const context = $('#site-context'); context.replaceChildren();
     if (!site) {
       const copy = el('div', 'location-context-copy'); copy.append(el('p', 'eyebrow light', 'Presencia estratégica'), el('h3', '', 'Todas las sedes'), el('p', '', `${sites.length} sedes en el alcance inicial. ${located.length} con ubicación verificada para el mapa.`)); context.append(copy); return;
     }
-    if (site.photos[0]) {
-      const img = el('img'); img.src = site.photos[0].src; img.alt = site.photos[0].alt;
-      img.width = 144; img.height = 144; img.loading = 'lazy'; context.append(img);
-    }
+    const figure = siteMedia(site); if (figure) context.append(figure);
     const copy = el('div', 'location-context-copy');
     copy.append(el('p', 'eyebrow light', site.zone), el('h3', '', site.name));
     copy.append(el('p', '', site.validation.services && site.services.length ? `Servicios confirmados: ${site.services.join(' · ')}` : 'Consulta al equipo comercial los servicios y la disponibilidad para tu operación.'));
     if (site.validation.capacities && site.capacities.length) copy.append(el('p', '', `Capacidades confirmadas: ${site.capacities.join(' · ')}`));
     for (const advantage of site.advantages.filter(item => item.verified && item.source)) copy.append(el('p', '', advantage.text));
-    copy.append(el('small', '', 'Fotografía del sitio oficial. Asociación a la sede por confirmar.')); context.append(copy);
+    const contact = window.ChancayContact;
+    if (contact.whatsapp) {
+      const whatsapp = el('a', 'text-link light-link wa-link'); whatsapp.append(window.CHANCAY_ICONS.element('whatsapp', 'wa-link-icon'), document.createTextNode('Consultar por WhatsApp'));
+      whatsapp.href = contact.whatsappUrl(contact.message('site', { site: site.name })); whatsapp.target = '_blank'; whatsapp.rel = 'noopener';
+      whatsapp.dataset.companyLink = 'whatsapp'; whatsapp.dataset.waContext = 'site'; whatsapp.dataset.siteId = site.id;
+      whatsapp.setAttribute('aria-label', `Consultar por WhatsApp sobre ${site.name} (nueva pestaña)`); copy.append(whatsapp);
+    }
+    copy.append(el('small', '', hasVideo(site) ? 'Video y fotografía institucionales.' : 'Fotografía del sitio oficial. Asociación a la sede por confirmar.')); context.append(copy);
   }
   function updateSelection() {
+    list.classList.toggle('is-all', !selectedId);
     for (const card of list.querySelectorAll('[data-site-card]')) {
       const active = card.dataset.siteCard === selectedId;
       card.classList.toggle('is-selected', active); card.classList.toggle('is-nearest', card.dataset.siteCard === nearestId);
@@ -148,7 +192,7 @@
       $('#load-map').disabled = true; $('#load-map').textContent = 'Cargando mapa…';
       try {
         await loadLibrary();
-        $('#map-placeholder').hidden = true; mapElement.hidden = false;
+        $('#map-placeholder').hidden = true; mapElement.hidden = false; mapElement.parentElement.classList.add('is-loaded');
         map = window.L.map(mapElement, { scrollWheelZoom: false, zoomControl: false, minZoom: settings.minZoom, maxZoom: settings.maxZoom, zoomAnimation: !reducedMotion(), fadeAnimation: !reducedMotion(), markerZoomAnimation: !reducedMotion() });
         map.setView(settings.overviewCenter, settings.overviewZoom, { animate: false });
         window.L.control.zoom({ position: 'topright', zoomInTitle: 'Acercar mapa', zoomOutTitle: 'Alejar mapa' }).addTo(map);
@@ -171,7 +215,7 @@
         new ResizeObserver(() => map?.invalidateSize({ pan: false })).observe(mapElement);
         return true;
       } catch (_) {
-        map?.remove(); map = null; markers.clear(); mapElement.hidden = true; $('#map-placeholder').hidden = false;
+        map?.remove(); map = null; markers.clear(); mapElement.hidden = true; mapElement.parentElement.classList.remove('is-loaded'); $('#map-placeholder').hidden = false;
         status('No se pudo cargar el mapa. Puedes reintentarlo o continuar con la lista de sedes y la consulta comercial.'); return false;
       } finally { $('#load-map').disabled = false; $('#load-map').textContent = 'Cargar mapa'; }
     })();

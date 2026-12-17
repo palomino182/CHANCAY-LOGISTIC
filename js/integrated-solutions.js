@@ -22,10 +22,15 @@
   document.querySelectorAll('[data-service]').forEach(el => el.addEventListener('click', clear));
   document.querySelector('#quote-form').addEventListener('reset', clear);
   const observer = new IntersectionObserver(entries => entries.forEach(entry => { if (entry.isIntersecting) { emit('solution_viewed', solutions.find(s => s.id === entry.target.dataset.solution)); observer.unobserve(entry.target); } }), {threshold:0.25});
+  /* Draft 01.4: la propuesta destacada conserva fotografía; las demás usan icono y, en móvil,
+     se presentan en un carril horizontal para reducir el desplazamiento vertical. */
+  const rest = make('div', 'integrated-rest'); rest.setAttribute('role', 'region'); rest.setAttribute('aria-label', 'Otras soluciones comerciales'); rest.tabIndex = 0;
   solutions.sort((a,b) => Number(b.featured)-Number(a.featured)).forEach(s => {
     const article = make('article', `integrated-card${s.featured ? ' integrated-feature' : ''}`); article.dataset.solution = s.id;
-    const photo = make('img', 'integrated-photo'); photo.src = s.image; photo.alt = s.imageAlt; photo.loading = 'lazy'; photo.width = 1254; photo.height = 940; article.append(photo);
-    const body = make('div', 'integrated-copy'); body.append(make('p','eyebrow',s.eyebrow));
+    if (s.featured) { const photo = make('img', 'integrated-photo'); photo.src = s.image; photo.alt = s.imageAlt; photo.loading = 'lazy'; photo.decoding = 'async'; photo.width = 1254; photo.height = 1254; article.append(photo); }
+    const body = make('div', 'integrated-copy');
+    if (!s.featured) body.append(window.CHANCAY_ICONS.element(s.icon, 'integrated-icon'));
+    body.append(make('p','eyebrow',s.eyebrow));
     const title = make('h3','',s.title); title.id = `solution-${s.id}`; article.setAttribute('aria-labelledby',title.id); body.append(title,make('p','',s.description));
     if (s.featured) {
       const flow = make('ol','integrated-flow'); selected.get(s.id).forEach(r => flow.append(make('li','',r.title))); body.append(flow);
@@ -35,14 +40,15 @@
     }
     body.append(make('p','scope-label','Alcance a evaluar'));
     const list = make('ul','integrated-topics'); s.evaluationTopics.forEach(t => list.append(make('li','',t))); body.append(list);
-    const actions = make('div','integrated-actions'); const q = make('a','button',s.quoteLabel); q.href = '#contacto'; q.dataset.solutionQuote = s.id;
-    const wa = make('a','text-link',s.whatsappLabel); wa.target = '_blank'; wa.rel = 'noopener'; wa.dataset.solutionWhatsapp = s.id;
+    const actions = make('div','integrated-actions'); const q = make('a','button',s.quoteLabel); q.href = '#contacto'; q.dataset.solutionQuote = s.id; q.setAttribute('aria-label', `${s.quoteLabel}: ${s.title}`);
+    const wa = make('a','text-link wa-link'); wa.append(window.CHANCAY_ICONS.element('whatsapp','wa-link-icon'), document.createTextNode(s.whatsappLabel)); wa.target = '_blank'; wa.rel = 'noopener'; wa.dataset.solutionWhatsapp = s.id; wa.setAttribute('aria-label', `${s.whatsappLabel === 'WhatsApp' ? `Consultar ${s.title} por WhatsApp` : `${s.whatsappLabel} por WhatsApp: ${s.title}`} (nueva pestaña)`);
     const status = make('p','solution-status'); status.setAttribute('role','status');
-    function update() { const refs = selected.get(s.id); const available = refs.length > 0; chooser.querySelector(`option[value="${s.id}"]`).disabled = !available; if (!available && chooser.value === s.id) clear(); q.setAttribute('aria-disabled',String(!available)); wa.setAttribute('aria-disabled',String(!available)); const confirmed = window.CHANCAY_CONFIG.company.whatsapp.confirmed; wa.hidden = !confirmed; if (available && confirmed) wa.href = `https://wa.me/${window.CHANCAY_CONFIG.company.phone.e164.replace(/\D/g,'')}?text=${encodeURIComponent(`${s.inquiry} Servicios a evaluar: ${refs.map(r => r.title).join(', ')}. ${s.closing}`)}`; else wa.removeAttribute('href'); status.textContent = available ? '' : 'Selecciona al menos un servicio para continuar.'; }
+    function update() { const refs = selected.get(s.id); const available = refs.length > 0; chooser.querySelector(`option[value="${s.id}"]`).disabled = !available; if (!available && chooser.value === s.id) clear(); q.setAttribute('aria-disabled',String(!available)); wa.setAttribute('aria-disabled',String(!available)); const confirmed = Boolean(window.ChancayContact.whatsapp); wa.hidden = !confirmed; if (available && confirmed) wa.href = window.ChancayContact.whatsappUrl(`${s.inquiry} Servicios a evaluar: ${refs.map(r => r.title).join(', ')}. ${s.closing}`); else wa.removeAttribute('href'); status.textContent = available ? '' : 'Selecciona al menos un servicio para continuar.'; }
     q.addEventListener('click', e => { if (!selected.get(s.id).length) { e.preventDefault(); return; } quote(s); emit('solution_selected',s); emit('quote_clicked',s,'quote'); });
-    wa.addEventListener('click', e => { if (!selected.get(s.id).length || !window.CHANCAY_CONFIG.company.whatsapp.confirmed) { e.preventDefault(); return; } emit('solution_selected',s); emit('whatsapp_clicked',s,'whatsapp'); });
-    actions.append(q,wa); body.append(actions,status); article.append(body); root.append(article); update(); observer.observe(article);
+    wa.addEventListener('click', e => { if (!selected.get(s.id).length || !window.ChancayContact.whatsapp) { e.preventDefault(); return; } emit('solution_selected',s); emit('whatsapp_clicked',s,'whatsapp'); });
+    actions.append(q,wa); body.append(actions,status); article.append(body); (s.featured ? root : rest).append(article); update(); observer.observe(article);
   });
+  root.append(rest);
   let campaignState = null;
   let campaignTimer;
   function promotions() {

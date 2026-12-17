@@ -29,7 +29,7 @@ const BASE = 'http://127.0.0.1:4173';
  assert.equal(await page.locator('[data-company-text="ruc"]').innerText(),'20613814702');
  for(const link of await page.locator('[data-company-link="phone"]').all())assert.equal(await link.getAttribute('href'),'tel:+51981317823');
  for(const link of await page.locator('[data-company-link="email"]').all())assert.equal(await link.getAttribute('href'),'mailto:jefecomercial@chancaylogistic.com.pe');
- for(const link of await page.locator('[data-company-link="whatsapp"]').all())assert.equal(await link.getAttribute('href'),'https://wa.me/51981317823');
+ for(const link of await page.locator('[data-company-link="whatsapp"]').all()){const url=new URL(await link.getAttribute('href'));assert.equal(url.origin+url.pathname,'https://wa.me/51981317823');assert.match(url.searchParams.get('text'),/Chancay Logistic/);}
  assert.equal(await page.locator('[data-view-site]:disabled').count(),3);
  assert.equal(await page.locator('a[href*="google.com/maps/dir"]').count(),0);
  await page.locator('#find-nearest').click();assert.match(await page.locator('#geo-status').innerText(),/No solicitaremos/);assert.equal(await page.evaluate(()=>window.__geoCalls),0);
@@ -44,7 +44,7 @@ const BASE = 'http://127.0.0.1:4173';
  assert.equal(await page.evaluate(()=>localStorage.length+sessionStorage.length),0);
  const actualAxe=await new AxeBuilder({page}).include('#sedes').withTags(['wcag2a','wcag2aa','wcag21aa','wcag22aa']).analyze();
  results.push({case:'Datos reales pendientes; lazy load, contactos, teclado, contexto comercial, zoom, atribución, sin geolocalización innecesaria ni marcadores',passed:true,axe:actualAxe.violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>n.target)})),initialTileURLs,consoleErrors:actual.consoleErrors});
- fs.mkdirSync('docs/draft-01.3/screenshots',{recursive:true});await page.locator('#sedes').screenshot({path:'docs/draft-01.3/screenshots/map-region-qa.png'});await actual.context.close();
+ fs.mkdirSync('docs/draft-01.6/screenshots',{recursive:true});await page.locator('#sedes').screenshot({path:'docs/draft-01.6/screenshots/map-region-qa.png'});await actual.context.close();
  const authorized=await open({fixtures:true,geo:'authorized'});page=authorized.page;
  assert.equal(authorized.requests.some(r=>/leaflet|tile.openstreetmap/.test(r.url)),false);
  await page.locator('#find-nearest').click();await page.waitForFunction(()=>document.querySelector('#geo-status').textContent.includes('línea recta'));
@@ -61,7 +61,7 @@ const BASE = 'http://127.0.0.1:4173';
  assert.equal(authorized.requests.some(r=>/origin=|latitude=|longitude=/.test(r.url)),false);
  const markerAxe=await new AxeBuilder({page}).include('#sedes').withTags(['wcag2a','wcag2aa','wcag21aa','wcag22aa']).analyze();
  results.push({case:'Fixtures exclusivamente QA: ubicación autorizada, distancia Haversine, exclusión de pendientes/ocultos/inválidos/sin fuente, marcadores, teclado, rutas, ajuste de vista y privacidad',passed:true,axe:markerAxe.violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>n.target)})),consoleErrors:authorized.consoleErrors});
- await page.locator('#sedes').screenshot({path:'docs/draft-01.3/screenshots/map-fixtures-NOT-REAL.png'});await authorized.context.close();
+ await page.locator('#sedes').screenshot({path:'docs/draft-01.6/screenshots/map-fixtures-NOT-REAL.png'});await authorized.context.close();
  for(const geo of ['denied','timeout','unavailable']) {
   const scenario=await open({fixtures:true,geo});await scenario.page.locator('#find-nearest').click();assert.match(await scenario.page.locator('#geo-status').innerText(),/manualmente/);await scenario.page.locator('[data-site="B"]').click();assert.equal(await scenario.page.locator('[data-site="B"]').getAttribute('aria-pressed'),'true');results.push({case:`Geolocalización ${geo}: selección manual conservada`,passed:true});await scenario.context.close();
  }
@@ -69,6 +69,6 @@ const BASE = 'http://127.0.0.1:4173';
  const vendor=await open({vendorFailure:true});await vendor.page.locator('#load-map').click();await vendor.page.waitForFunction(()=>document.querySelector('#map-status').textContent.includes('No se pudo'));await vendor.page.unroute('**/assets/vendor/leaflet/leaflet.js');await vendor.page.locator('#load-map').click();await vendor.page.waitForFunction(()=>document.querySelector('#map-status').textContent.includes('Vista regional'));results.push({case:'Librería inaccesible y reintento correcto',passed:true,expectedNetworkConsoleErrors:vendor.consoleErrors.length});await vendor.context.close();
  const fileContext=await browser.newContext();const filePage=await fileContext.newPage();await filePage.goto(pathToFileURL(path.resolve('index.html')).href);await filePage.locator('#load-map').click();assert.match(await filePage.locator('#map-status').innerText(),/servidor local/);assert.equal(await filePage.locator('[data-site]').count(),3);results.push({case:'file:// conserva selección y explica localhost sin solicitar teselas',passed:true});await fileContext.close();
  assert.deepEqual(scriptErrors,[]);
- fs.writeFileSync('docs/draft-01.3/map-qa-results.json',JSON.stringify({browser:await browser.version(),results,scriptErrors,note:'Proveedor simulado por interceptación de red en QA. Ninguna tesela real de OSM se descarga en pruebas automatizadas. Ninguna coordenada ficticia en el catálogo entregado.'},null,2));
+ fs.writeFileSync('docs/draft-01.6/map-qa-results.json',JSON.stringify({browser:await browser.version(),results,scriptErrors,note:'Proveedor simulado por interceptación de red en QA. Ninguna tesela real de OSM se descarga en pruebas automatizadas. Ninguna coordenada ficticia en el catálogo entregado.'},null,2));
  console.log(JSON.stringify(results,null,2));await browser.close();
 })().catch(error=>{console.error(error);process.exit(1);});

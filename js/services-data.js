@@ -1,4 +1,4 @@
-/* Catálogo comercial de Marketing, Draft 01.2. Fuente única de opciones y copy.
+/* Catálogo comercial de Marketing, Draft 01.2 (unidades de negocio: Draft 01.4). Fuente única de opciones y copy.
    Propuestas de consulta: no acreditan disponibilidad, certificaciones ni conservación. */
 (function (root) {
   const catalog = {
@@ -39,6 +39,14 @@
         inquiryText: 'el seguro de carga y la gestión de riesgos', icon: 'shield', businessUnitId: 'risk-management', quoteFormValue: 'Solución integral / Otro',
         enabled: true, availability: 'commercial-validation-required', modalities: [], subservices: [], landing: null, channels: ['whatsapp', 'quote'],
         availabilityNote: 'Servicio propuesto por Marketing. Disponibilidad, entidad prestadora, condiciones y alcance por confirmar.' }
+    ],
+    /* Draft 01.4: unidades de negocio de la cuadrícula compacta (#almacenes, #deposito,
+       #transporte, #aduanas). El id coincide con el ancla y con config.whatsappMessages.units. */
+    businessUnits: [
+      { id: 'almacenes', title: 'Almacenes', businessUnitId: 'warehousing', icon: 'warehouse', quoteFormValue: 'Almacenes' },
+      { id: 'deposito', title: 'Depósito temporal', businessUnitId: 'temporary-deposit', icon: 'container', quoteFormValue: 'Depósito temporal' },
+      { id: 'transporte', title: 'Transporte', businessUnitId: 'transport', icon: 'truck', quoteFormValue: 'Transporte' },
+      { id: 'aduanas', title: 'Agencia de aduanas', businessUnitId: 'customs', icon: 'document', quoteFormValue: 'Agencia de aduanas' }
     ],
     storageModalities: [
       { id: 'ambient', title: 'Temperatura ambiente', enabled: true, minC: null, maxC: 30,

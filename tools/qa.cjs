@@ -7,7 +7,7 @@ const assert = require('node:assert/strict');
  const context = await browser.newContext(); const page = await context.newPage(); const errors=[]; const external=[];
  page.on('pageerror',error=>errors.push(error.message)); page.on('response',r=>{if(r.status()>=400)errors.push(r.url()+': '+r.status());});
  page.on('request',r=>{if(!r.url().startsWith('http://127.0.0.1:4173')&&!r.url().startsWith('data:'))external.push(r.url());});
- const results=[]; fs.mkdirSync('docs/draft-01.3/screenshots',{recursive:true});
+ const results=[]; fs.mkdirSync('docs/draft-01.6/screenshots',{recursive:true});
  for(const width of [375,390,768,1024,1440,1920]) {
   await page.setViewportSize({width,height:1000}); await page.goto('http://127.0.0.1:4173');
   await page.locator('#specific-service-selector').evaluate(n=>n.open=true); await page.locator('#selector-soluciones').scrollIntoViewIfNeeded(); await page.waitForSelector('[name="logistics-need"]');
@@ -17,7 +17,7 @@ const assert = require('node:assert/strict');
   assert.equal(layout.scrollWidth,width,'Horizontal overflow'); assert.equal(layout.broken.length,0,'Broken images'); assert.equal(layout.anchors.length,0,'Missing anchors'); assert.equal(layout.h1,1);
   const axe=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa','wcag22aa']).analyze();
   results.push({...layout,axeViolations:axe.violations.map(v=>({id:v.id,impact:v.impact,nodes:v.nodes.map(n=>n.target)}))});
-  await page.screenshot({path:`docs/draft-01.3/screenshots/${width}.png`,fullPage:true});
+  await page.screenshot({path:`docs/draft-01.6/screenshots/${width}.png`,fullPage:true});
  }
  await page.setViewportSize({width:390,height:844}); await page.goto('http://127.0.0.1:4173');
  await page.locator('.menu-toggle').click(); assert.equal(await page.locator('.menu-toggle').getAttribute('aria-expanded'),'true'); await page.keyboard.press('Escape'); assert.equal(await page.locator('.menu-toggle').getAttribute('aria-expanded'),'false');
@@ -29,6 +29,6 @@ const assert = require('node:assert/strict');
  await page.locator('#transporte summary').click();assert.equal(await page.locator('#transporte details').getAttribute('open'),'');
  await page.emulateMedia({reducedMotion:'reduce'});assert.equal(await page.evaluate(()=>getComputedStyle(document.documentElement).scrollBehavior),'auto');
  assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
- fs.writeFileSync('docs/draft-01.3/qa-results.json',JSON.stringify({date:'2026-12-05',browser:await browser.version(),results,errors,externalRequests:external,interactions:'Passed: mobile menu / Escape, service preselection, required fields, email and phone errors, consent, demo confirmation and reset, 3 sites, details, reduced motion'},null,2));
+ fs.writeFileSync('docs/draft-01.6/qa-results.json',JSON.stringify({date:'2026-12-16',browser:await browser.version(),results,errors,externalRequests:external,interactions:'Passed: mobile menu / Escape, service preselection, required fields, email and phone errors, consent, demo confirmation and reset, 3 sites, details, reduced motion'},null,2));
  await browser.close(); console.log(JSON.stringify(results,null,2));
 })().catch(e=>{console.error(e);process.exit(1)});
