@@ -1,11 +1,10 @@
 /* Fuente única corporativa y de canales. Ejecutar `npm run sync` al editarla.
-   Regla Draft 01.4: un canal solo se publica si `confirmed: true` y tiene valor.
+   Regla: un canal solo se publica si `confirmed: true` y tiene valor.
    Los elementos en null quedan como pendientes de Marketing y NO se muestran.
    Las direcciones, fotos y videos de cada sede viven en js/sites-data.js. */
 (function (root) {
   const config = {
-    version: '01.6',
-    versionLabel: 'Activación comercial permanente',
+    version: '1.0',
     company: {
       name: 'CHANCAY LOGISTIC',
       ruc: '20613814702',
@@ -16,7 +15,7 @@
         { id: 'commercial', label: 'Teléfono comercial', display: '+51 981 317 823', e164: '+51981317823', primary: true, confirmed: true, source: 'Marketing · Draft 01.1' }
       ],
       whatsapp: {
-        // Mismo número del teléfono comercial, habilitado por confirmación expresa del usuario (Draft 01.1).
+        // Mismo número del teléfono comercial, habilitado por confirmación expresa del usuario.
         // Si Marketing indica un número distinto para WhatsApp, reemplazar solo este bloque.
         e164: '+51981317823', display: '+51 981 317 823', confirmed: true,
         source: 'Confirmación del usuario: «si habilitado», Draft 01.1'

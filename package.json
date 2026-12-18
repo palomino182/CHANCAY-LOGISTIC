@@ -1,6 +1,6 @@
 {
-  "name": "chancay-logistic-draft-01",
-  "version": "1.6.0",
+  "name": "chancay-logistic-web",
+  "version": "1.0.0",
   "private": true,
   "scripts": {
     "start": "node tools/serve.cjs",
@@ -12,7 +12,8 @@
     "test:conversion": "node tools/qa-conversion.cjs",
     "measure": "node tools/measure-heights.cjs",
     "test:ethics": "node tools/qa-ethics.cjs",
-    "test:activation": "node tools/qa-activation.cjs"
+    "test:activation": "node tools/qa-activation.cjs",
+    "test:all": "node tools/run-all-tests.cjs"
   },
   "devDependencies": {
     "playwright": "1.65.2",

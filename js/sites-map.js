@@ -1,15 +1,35 @@
 /* Leaflet se carga solo a petición. La ubicación personal se usa únicamente
    en el callback de geolocalización y nunca se persiste, registra o transmite.
-   Draft 01.4: panel visual por sede (fotografía de portada y video institucional bajo
-   demanda, sin reproducción automática ni precarga) y lista compacta tipo acordeón. */
+   Panel visual por sede (fotografía de portada y video institucional bajo
+   demanda, sin reproducción automática ni precarga) y lista compacta tipo acordeón.
+   Varios locales verificados por sede (`locations`); los que están a menos de
+   80 m comparten un marcador para no superponerse. */
 (() => {
   'use strict';
   const $ = (selector) => document.querySelector(selector);
   const settings = window.CHANCAY_CONFIG.map;
   const sites = window.CHANCAY_SITES.filter(site => ['preview', 'published'].includes(site.publication));
   const validPoint = (lat, lng) => Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180;
-  const isLocated = site => site.validation.coordinates === true && Boolean(site.validation.coordinateSource) && Boolean(site.validation.validatedAt) && validPoint(site.latitude, site.longitude);
+  const validated = site => site.validation.coordinates === true && Boolean(site.validation.coordinateSource) && Boolean(site.validation.validatedAt);
+  /* Puntos verificados de una sede: sus locales o, en el formato anterior, un único punto. */
+  function pointsOf(site) {
+    if (!validated(site)) return [];
+    if (Array.isArray(site.locations)) return site.locations.filter(item => item && item.verified === true && validPoint(item.latitude, item.longitude))
+      .map(item => ({ id: item.id, name: item.name || null, address: item.address || null, latitude: item.latitude, longitude: item.longitude }));
+    return validPoint(site.latitude, site.longitude) ? [{ id: site.id, name: null, address: site.validation.address ? site.address : null, latitude: site.latitude, longitude: site.longitude }] : [];
+  }
+  const isLocated = site => pointsOf(site).length > 0;
   const located = sites.filter(isLocated);
+  const allPoints = () => located.flatMap(site => pointsOf(site).map(point => ({ site, point })));
+  /* Locales a menos de 80 m comparten marcador (por ejemplo, dos lotes contiguos). */
+  function groupsOf(site) {
+    const groups = [];
+    for (const point of pointsOf(site)) {
+      const group = groups.find(items => distanceKm(items[0].latitude, items[0].longitude, point.latitude, point.longitude) < 0.08);
+      if (group) group.push(point); else groups.push([point]);
+    }
+    return groups;
+  }
   const list = $('#site-list');
   const mapElement = $('#sites-map');
   let selectedId = sites[0]?.id || null;
@@ -33,15 +53,32 @@
     const node = document.createElement(tag); if (className) node.className = className;
     if (text !== undefined) node.textContent = text; return node;
   }
-  function directionUrl(site) {
-    const params = new URLSearchParams({ api: '1', destination: `${site.latitude},${site.longitude}` });
+  function directionUrl(point) {
+    const params = new URLSearchParams({ api: '1', destination: `${point.latitude},${point.longitude}` });
     return `https://www.google.com/maps/dir/?${params}`;
   }
-  function makeDirection(site, className = 'site-action') {
-    const link = el('a', className, 'Cómo llegar');
-    if (isLocated(site)) { link.href = directionUrl(site); link.target = '_blank'; link.rel = 'noopener'; link.setAttribute('aria-label', `Cómo llegar a ${site.name} en Google Maps (nueva pestaña)`); }
-    else { link.setAttribute('aria-disabled', 'true'); link.setAttribute('role', 'link'); link.setAttribute('aria-describedby', `pending-${site.id}`); }
-    return link;
+  /* Un enlace por local verificado; sin ubicación, un enlace deshabilitado que explica el pendiente. */
+  function makeDirections(site, points = pointsOf(site), className = 'site-action') {
+    if (!points.length) {
+      const link = el('a', className, 'Cómo llegar');
+      link.setAttribute('aria-disabled', 'true'); link.setAttribute('role', 'link'); link.setAttribute('aria-describedby', `pending-${site.id}`);
+      return [link];
+    }
+    const named = pointsOf(site).length > 1;
+    return points.map(point => {
+      const link = el('a', className, named && point.name ? `Cómo llegar a ${point.name}` : 'Cómo llegar');
+      link.href = directionUrl(point); link.target = '_blank'; link.rel = 'noopener'; link.dataset.locationId = point.id;
+      link.setAttribute('aria-label', named && point.name ? `Cómo llegar a ${point.name} (${site.name}) en Google Maps (nueva pestaña)` : `Cómo llegar a ${site.name} en Google Maps (nueva pestaña)`);
+      return link;
+    });
+  }
+  function addressNodes(site, points = pointsOf(site)) {
+    if (!points.length || !points.some(point => point.address)) return [el('p', 'location-address', 'Dirección exacta pendiente de validación.')];
+    return points.map(point => {
+      const p = el('p', 'location-address');
+      if (point.name && pointsOf(site).length > 1) p.append(el('strong', '', point.name), document.createTextNode(' · '));
+      p.append(document.createTextNode(point.address || 'Dirección pendiente de validación.')); return p;
+    });
   }
   function consultLink(site) {
     const link = el('a', 'text-link light-link', 'Consultar por esta sede');
@@ -56,11 +93,11 @@
       select.type = 'button'; select.dataset.site = site.id; select.setAttribute('aria-controls', 'site-context');
       select.append(el('span', 'location-name', site.name), el('span', 'location-zone', site.zone)); heading.append(select); card.append(heading);
       const content = el('div', 'location-content');
-      content.append(el('p', 'location-address', site.validation.address && site.address ? site.address : 'Dirección exacta pendiente de validación.'));
+      content.append(...addressNodes(site));
       const pending = el('p', 'location-validation', isLocated(site) ? 'Ubicación verificada' : 'Ubicación pendiente de validación'); pending.id = `pending-${site.id}`; content.append(pending);
       const actions = el('div', 'location-actions'); const view = el('button', 'site-action', 'Ver en el mapa');
       view.type = 'button'; view.dataset.viewSite = site.id; view.disabled = !isLocated(site); view.setAttribute('aria-describedby', pending.id);
-      actions.append(view, makeDirection(site)); content.append(actions, consultLink(site)); card.append(content); fragment.append(card);
+      actions.append(view, ...makeDirections(site)); content.append(actions, consultLink(site)); card.append(content); fragment.append(card);
     }
     list.replaceChildren(fragment);
   }
@@ -119,7 +156,7 @@
       card.classList.toggle('is-selected', active); card.classList.toggle('is-nearest', card.dataset.siteCard === nearestId);
       card.querySelector('[data-site]').setAttribute('aria-pressed', String(active));
     }
-    for (const [id, marker] of markers) {
+    for (const [id, group] of markers) for (const marker of group) {
       const icon = marker.getElement(); if (!icon) continue;
       icon.classList.toggle('is-selected', id === selectedId); icon.setAttribute('aria-pressed', String(id === selectedId)); marker.setZIndexOffset(id === selectedId ? 1000 : 0);
     }
@@ -127,13 +164,17 @@
   }
   function fitAll() {
     if (!map) return;
-    if (located.length) map.fitBounds(located.map(site => [site.latitude, site.longitude]), { padding: [45, 45], maxZoom: settings.siteZoom, animate: false });
+    if (located.length) map.fitBounds(allPoints().map(({ point }) => [point.latitude, point.longitude]), { padding: [45, 45], maxZoom: settings.siteZoom, animate: false });
     else map.setView(settings.overviewCenter, settings.overviewZoom, { animate: false });
   }
   function focusSelected() {
     if (!map) return;
     const site = sites.find(item => item.id === selectedId);
-    if (site && isLocated(site)) { map.setView([site.latitude, site.longitude], settings.siteZoom, { animate: !reducedMotion() }); markers.get(site.id)?.openPopup(); }
+    if (site && isLocated(site)) {
+      const group = markers.get(site.id) || [];
+      if (group.length > 1) { map.closePopup(); map.fitBounds(pointsOf(site).map(point => [point.latitude, point.longitude]), { padding: [60, 60], maxZoom: settings.siteZoom, animate: !reducedMotion() }); }
+      else { const point = pointsOf(site)[0]; map.setView([point.latitude, point.longitude], settings.siteZoom, { animate: !reducedMotion() }); group[0]?.openPopup(); }
+    }
     else { map.closePopup(); fitAll(); }
     updateSelection();
   }
@@ -197,15 +238,21 @@
         map.setView(settings.overviewCenter, settings.overviewZoom, { animate: false });
         window.L.control.zoom({ position: 'topright', zoomInTitle: 'Acercar mapa', zoomOutTitle: 'Alejar mapa' }).addTo(map);
         map.attributionControl.setPrefix('<a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>');
-        for (const site of located) {
+        for (const site of located) for (const group of groupsOf(site)) {
+          const names = group.map(point => point.name).filter(Boolean);
+          const label = names.length ? `${site.name} · ${names.join(' y ')}` : site.name;
+          const lat = group.reduce((sum, point) => sum + point.latitude, 0) / group.length;
+          const lng = group.reduce((sum, point) => sum + point.longitude, 0) / group.length;
           const icon = window.L.divIcon({ className: 'site-marker', html: '<span aria-hidden="true"></span>', iconSize: [36, 44], iconAnchor: [18, 42], popupAnchor: [0, -40] });
-          const marker = window.L.marker([site.latitude, site.longitude], { icon, title: site.name, alt: site.name, keyboard: true });
-          const popup = el('div', 'site-popup'); popup.append(el('strong', '', site.name), el('p', '', site.validation.address && site.address ? site.address : site.zone), makeDirection(site), consultLink(site));
-          marker.bindPopup(popup, { autoPan: false, closeButton: true, maxWidth: 245 });
-          marker.on('click', () => selectSite(site.id)); marker.addTo(map); markers.set(site.id, marker);
+          const marker = window.L.marker([lat, lng], { icon, title: label, alt: label, keyboard: true });
+          const popup = el('div', 'site-popup'); popup.append(el('strong', '', site.name));
+          popup.append(...(group.some(point => point.address) ? addressNodes(site, group) : [el('p', '', site.zone)]), ...makeDirections(site, group), consultLink(site));
+          marker.bindPopup(popup, { autoPan: true, autoPanPadding: [24, 24], closeButton: true, maxWidth: 260 }); /* la ventana completa queda dentro del mapa */
+          marker.on('click', () => selectSite(site.id)); marker.addTo(map);
+          markers.set(site.id, [...(markers.get(site.id) || []), marker]);
           const markerElement = marker.getElement();
           markerElement?.setAttribute('role', 'button');
-          markerElement?.setAttribute('aria-label', `Seleccionar ${site.name}`);
+          markerElement?.setAttribute('aria-label', `Seleccionar ${label}`);
           markerElement?.addEventListener('keydown', event => {
             if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); event.stopPropagation(); selectSite(site.id); }
           });
@@ -236,10 +283,11 @@
       button.disabled = false;
       const { latitude, longitude, accuracy } = position.coords;
       if (!validPoint(latitude, longitude)) { geoStatus.textContent = 'No pudimos obtener una ubicación válida. Selecciona una sede manualmente.'; return; }
-      const nearest = located.map(site => ({ site, km: distanceKm(latitude, longitude, site.latitude, site.longitude) })).sort((a, b) => a.km - b.km)[0];
+      const nearest = allPoints().map(({ site, point }) => ({ site, point, km: distanceKm(latitude, longitude, point.latitude, point.longitude) })).sort((a, b) => a.km - b.km)[0];
       nearestId = nearest.site.id; selectSite(nearest.site.id);
       const formatted = new Intl.NumberFormat('es-PE', { maximumFractionDigits: 1 }).format(nearest.km);
-      geoStatus.textContent = `${nearest.site.name}: aproximadamente ${formatted} km en línea recta. Es la más cercana entre las sedes con coordenadas verificadas; no es distancia por carretera ni tiempo de viaje.${accuracy > 1000 ? ' La ubicación del dispositivo tiene baja precisión.' : ''}`;
+      const place = nearest.point.name && pointsOf(nearest.site).length > 1 ? `${nearest.site.name} (${nearest.point.name})` : nearest.site.name;
+      geoStatus.textContent = `${place}: aproximadamente ${formatted} km en línea recta. Es la más cercana entre las sedes con coordenadas verificadas; no es distancia por carretera ni tiempo de viaje.${accuracy > 1000 ? ' La ubicación del dispositivo tiene baja precisión.' : ''}`;
       // No se centra el mapa en el visitante ni se envía su posición al proveedor.
       ensureMap();
     }, error => {

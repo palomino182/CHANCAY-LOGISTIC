@@ -22,7 +22,7 @@
   document.querySelectorAll('[data-service]').forEach(el => el.addEventListener('click', clear));
   document.querySelector('#quote-form').addEventListener('reset', clear);
   const observer = new IntersectionObserver(entries => entries.forEach(entry => { if (entry.isIntersecting) { emit('solution_viewed', solutions.find(s => s.id === entry.target.dataset.solution)); observer.unobserve(entry.target); } }), {threshold:0.25});
-  /* Draft 01.4: la propuesta destacada conserva fotografía; las demás usan icono y, en móvil,
+  /* La propuesta destacada conserva fotografía; las demás usan icono y, en móvil,
      se presentan en un carril horizontal para reducir el desplazamiento vertical. */
   const rest = make('div', 'integrated-rest'); rest.setAttribute('role', 'region'); rest.setAttribute('aria-label', 'Otras soluciones comerciales'); rest.tabIndex = 0;
   solutions.sort((a,b) => Number(b.featured)-Number(a.featured)).forEach(s => {

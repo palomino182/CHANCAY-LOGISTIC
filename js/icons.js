@@ -1,4 +1,4 @@
-/* Iconografía lineal compartida (Draft 01.4). Trazos 24×24, decorativos: siempre aria-hidden. */
+/* Iconografía lineal compartida. Trazos 24×24, decorativos: siempre aria-hidden. */
 (function (root) {
   const paths = {
     document: 'M7 3h8l4 4v14H5V3h2 M14 3v5h5 M8 12h8 M8 16h6',
@@ -16,7 +16,7 @@
     pillar: 'M12 3 4 7v2h16V7Z M6 10v7 M10 10v7 M14 10v7 M18 10v7 M4 20h16',
     target: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z M12 12h.01',
     link: 'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1 M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1',
-    /* Draft 01.5: ética y protección de la información. */
+    /* Ética y protección de la información. */
     scale: 'M12 3v18 M7 21h10 M4 7h16 M6 7l-3 7a3.5 3.5 0 0 0 6 0Z M18 7l-3 7a3.5 3.5 0 0 0 6 0Z M12 3l-2 2h4Z',
     'shield-lock': 'M12 3 4 6v6c0 5 8 9 8 9s8-4 8-9V6Z M9.5 11.5h5v4h-5Z M10.5 11.5V10a1.5 1.5 0 0 1 3 0v1.5',
     'doc-check': 'M7 3h8l4 4v14H5V3h2 M14 3v5h5 M9 14l2 2 4-4',

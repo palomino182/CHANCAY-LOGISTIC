@@ -1,4 +1,4 @@
-/* Draft 01.4: tablet ≥768, escritorio ≥1100, gran formato ≥1600, móvil ≤767 y ≤389. */
+/* Tablet ≥768, escritorio ≥1100, gran formato ≥1600, móvil ≤767 y ≤389. */
 @media(min-width:768px){.section-heading{flex-direction:row;justify-content:space-between;align-items:flex-end}
 .about-grid{grid-template-columns:1.05fr 1fr;gap:56px;align-items:start}
 .contact-grid{grid-template-columns:.9fr 1.1fr;gap:48px}
@@ -82,7 +82,7 @@ form{padding:22px}
 .site-media{aspect-ratio:16/9}
 .integrated-rest .eyebrow{display:none}
 footer{padding-top:36px}
-/* Draft 01.6: barra comercial inferior, compacta y fija; respeta el área segura y reserva su espacio. */
+/* Barra comercial inferior, compacta y fija; respeta el área segura y reserva su espacio. */
 :root{--activation-h:64px}
 body{padding-bottom:calc(var(--activation-h) + env(safe-area-inset-bottom))}
 html{scroll-padding-bottom:calc(var(--activation-h) + 12px)}

@@ -1,14 +1,14 @@
-/* Contrato interno anónimo (schemaVersion 4, Draft 01.6; v3 en Draft 01.4). Sin SDK, red, cookies, storage
+/* Contrato interno anónimo (schemaVersion 4). Sin SDK, red, cookies, storage
    ni lectura de UTMs. Un clic de intención NO acredita un lead. Nunca recibe texto del
    formulario ni datos personales: solo identificadores de catálogo validados.
    Salida: CustomEvent `chancay:commercial` en document. Ver docs/draft-01.4/analytics.md.
-   Draft 01.5: eventos de documentación ética y página identificada por <body data-page-id>.
-   Draft 01.6: barra comercial — impresión (una por campaña o contexto y página vista),
+   Eventos de documentación ética y página identificada por <body data-page-id>.
+   Barra comercial — impresión (una por campaña o contexto y página vista),
    campaignId, activationContext y sectionId. Ver docs/draft-01.6/analytics.md. */
 (() => {
   /* Requieren un servicio o una solución del catálogo (contrato 01.2/01.3). */
   const commercial = new Set(['service_selected', 'storage_mode_selected', 'solution_viewed', 'solution_selected', 'associated_services_selected', 'promotion_clicked']);
-  /* Draft 01.4: intención y canales sin servicio obligatorio. */
+  /* Intención y canales sin servicio obligatorio. */
   const generic = new Set(['whatsapp_clicked', 'quote_clicked', 'quote_submitted', 'contact_channel_clicked', 'service_interest', 'site_video_played', 'site_video_completed', 'document_opened', 'ethics_channel_clicked', 'activation_bar_impression']);
   const pages = { 'corporate-landing': '/', ethics: '/etica.html' };
   const emptyCatalog = { services: [], storageModalities: [], businessUnits: [], page: { id: 'corporate-landing', path: '/' } };

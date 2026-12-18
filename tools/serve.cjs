@@ -7,7 +7,7 @@ const server = http.createServer((req,res) => {
   const pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
   const file = path.resolve(root, '.' + (pathname === '/' ? '/index.html' : pathname));
   if (!file.startsWith(root + path.sep) || /(?:node_modules|\.git|docs|tools|partials)/.test(pathname)) { res.writeHead(403); res.end(); return; }
-  /* Draft 01.4: rangos de bytes para video bajo demanda (búsqueda sin descarga completa). */
+  /* Rangos de bytes para video bajo demanda (búsqueda sin descarga completa). */
   const range = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || '');
   if (range && /\.(?:mp4|webm)$/.test(file)) {
     fs.stat(file, (error, stat) => {

@@ -1,4 +1,4 @@
-/* Draft 01.6: QA de la barra de activación comercial permanente (index.html y etica.html).
+/* QA de la barra de activación comercial permanente (index.html y etica.html).
    Las campañas de esta prueba son FICTICIAS: solo existen interceptando js/promotions-data.js
    en contextos aislados de Playwright. El archivo entregado no contiene campañas. */
 const { chromium } = require('playwright');
@@ -11,7 +11,7 @@ const { create, escape } = require('../js/contact.js');
 const { activation, promotions } = require('../js/promotions-data.js');
 const core = require('../js/activation-bar.js');
 const BASE = 'http://127.0.0.1:4173';
-const OUT = `docs/draft-${config.version}`;
+const OUT = 'docs/qa';
 const SHOTS = `${OUT}/screenshots`;
 const PRIVATE = 'PRIVATE_QA_DO_NOT_CAPTURE';
 const WIDTHS = [375, 390, 768, 1024, 1440, 1920];
@@ -129,15 +129,15 @@ const intersects = (a, b) => a.left < b.right && b.left < a.right && a.top < b.b
     const ctx = await context();
     for (const path of ['', 'etica.html']) {
       const p = await open(ctx, path);
-      const s = await p.evaluate(() => {
+      const s = await p.evaluate(version => {
         const b = document.querySelector('[data-activation-bar]');
         return { tag: b.tagName, label: b.getAttribute('aria-label'), next: b.nextElementSibling.className, inHeader: Boolean(b.closest('.header')), parent: b.parentElement.tagName,
           nav: [...document.querySelectorAll('#navigation a')].map(a => a.textContent.trim()), legacy: document.querySelectorAll('.draft-bar, .wa-float').length,
-          draft: document.body.innerText.split('Draft 01.6').length - 1, footerDraft: document.querySelector('footer').innerText.split('Draft 01.6').length - 1 };
-      });
+          draft: /\bdraft\b|borrador/i.test(document.body.innerText + document.title) };
+      }, config.version);
       assert.deepEqual([s.tag, s.label, s.next, s.inHeader, s.parent], ['ASIDE', 'Atención comercial', 'header', false, 'BODY']);
       assert.deepEqual(s.nav, ['Inicio', 'Soluciones logísticas', 'Infraestructura y sedes', 'Nosotros', 'Ética y datos', 'Contacto', 'Solicitar cotización']);
-      assert.equal(s.legacy, 0); assert.ok(s.footerDraft >= 1); assert.equal(s.draft, s.footerDraft, 'La versión del Draft solo figura en el pie');
+      assert.equal(s.legacy, 0); assert.equal(s.draft, false, 'Sin marcas de borrador en la versión 1.0');
       await p.close();
     }
     await ctx.close();
@@ -151,7 +151,7 @@ const intersects = (a, b) => a.left < b.right && b.left < a.right && a.top < b.b
       const r = await p.locator('[data-activation-bar]').boundingBox(); assert.equal(Math.round(r.y + r.height), 844); await p.close();
     }
     await nojs.close();
-    checks.push('Franja comercial independiente (aside «Atención comercial») inmediatamente encima de la cabecera, fuera de ella; menú corporativo intacto (7 enlaces); sin franja de borrador ni botón flotante; «Draft 01.6» solo en el pie, en ambas páginas; sin JavaScript la barra estática muestra el mensaje de cada página y enlaces de cotización y WhatsApp válidos.');
+    checks.push('Franja comercial independiente (aside «Atención comercial») inmediatamente encima de la cabecera, fuera de ella; menú corporativo intacto (7 enlaces); sin franja de borrador ni botón flotante; sin marcas de borrador, en ambas páginas; sin JavaScript la barra estática muestra el mensaje de cada página y enlaces de cotización y WhatsApp válidos.');
   }
 
   /* ---------- 3. Persistencia y ausencia de solapamientos: 6 anchos × 2 páginas. ---------- */

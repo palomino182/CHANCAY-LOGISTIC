@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const sharp = require('sharp');
 const catalog = require('../js/services-data.js');
 const config = require('../js/config.js');
-const OUT = 'docs/draft-01.6';
+const OUT = 'docs/qa';
 (async () => {
  const browser = await chromium.launch({executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true});
  const context = await browser.newContext({reducedMotion:'reduce'}); const page = await context.newPage();

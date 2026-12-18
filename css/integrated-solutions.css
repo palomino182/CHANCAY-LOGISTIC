@@ -1,4 +1,4 @@
-/* Draft 01.4: bloque comercial principal. Destacada con fotografía; secundarias con icono,
+/* Bloque comercial principal. Destacada con fotografía; secundarias con icono,
    en tres columnas (escritorio/tablet) o carril horizontal con desplazamiento (móvil). */
 .integrated-solutions{background:#f2f5f7}
 .integrated-grid{display:grid;gap:20px}

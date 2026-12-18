@@ -1,5 +1,5 @@
-/* Draft 01.5: Ética y Protección de la Información. Reutiliza tokens, botones, encabezados
-   de sección, tarjetas de canal y pie del Draft 01.4; solo añade los componentes propios. */
+/* Ética y Protección de la Información. Reutiliza tokens, botones, encabezados
+   de sección, tarjetas de canal y pie compartido; solo añade los componentes propios. */
 .page-hero{position:relative;isolation:isolate;overflow:hidden;color:#fff;background:linear-gradient(115deg,var(--navy-dark) 0%,var(--navy) 60%,#14365f 100%)}
 .page-hero:after{content:'';position:absolute;z-index:-1;right:-120px;top:-140px;width:460px;height:460px;border:1px solid #ffffff17;border-radius:50%;box-shadow:0 0 0 70px #ffffff07,0 0 0 140px #ffffff05}
 .page-hero-grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:64px;align-items:end;padding-block:52px 50px}

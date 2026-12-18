@@ -1,12 +1,12 @@
-/* Draft 01.4–01.5: mide la altura total y por sección en estado inicial (selector plegado,
-   sin interacción) y guarda capturas de página completa en docs/draft-<versión>. Uso:
+/* Mide la altura total y por sección en estado inicial (selector plegado,
+   sin interacción) y guarda capturas de página completa en docs/qa. Uso:
    node tools/measure-heights.cjs <etiqueta> [página]   (servidor local activo: npm start)
    p. ej. node tools/measure-heights.cjs etica-01.5 etica.html */
 const { chromium } = require('playwright');
 const fs = require('node:fs');
 const label = process.argv[2] || 'current';
 const pagePath = process.argv[3] || '';
-const dir = `docs/draft-${require('../js/config.js').version}`;
+const dir = 'docs/qa';
 const out = `${dir}/screenshots/${label}`;
 const widths = [375, 390, 768, 1024, 1440, 1920];
 const heights = { 375: 812, 390: 844, 768: 1024, 1024: 768, 1440: 900, 1920: 1080 };

@@ -1,4 +1,4 @@
-/* Draft 01.5: configuración administrable de Ética y Protección de la Información.
+/* Configuración administrable de Ética y Protección de la Información.
    Regla: solo se publica lo marcado `confirmed: true` con un enlace o archivo válido.
    Lo pendiente no se muestra (ni título vacío, ni «próximamente», ni enlace inactivo).
    Enlaces admitidos: https://… o archivos locales en assets/documents/*.pdf.

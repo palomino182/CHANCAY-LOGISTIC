@@ -1,5 +1,5 @@
-/* Draft 01.1: composición de sedes, independiente de las otras secciones.
-   Draft 01.4: panel visual por sede (foto/video bajo demanda), mapa compacto hasta cargarlo, lista en acordeón. */
+/* Composición de sedes, independiente de las otras secciones.
+   Panel visual por sede (foto/video bajo demanda), mapa compacto hasta cargarlo, lista en acordeón. */
 .infrastructure .section-heading{align-items:flex-start}.infrastructure .section-heading>p{max-width:350px}
 .locations-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:12px 14px;margin-bottom:12px}.locations-toolbar .button{font-size:.875rem}.locations-toolbar .outline:disabled{opacity:.6;cursor:wait}
 .geo-note,.map-privacy{color:#c5d0dd;font-size:.8125rem;line-height:1.6}.geo-note{max-width:760px;margin-bottom:12px;font-size:.75rem}.geo-result{color:white;font-size:.875rem;max-width:900px}.geo-result:not(:empty){padding:16px 20px;border-left:3px solid var(--red);background:#142c49;margin-bottom:24px}
@@ -20,3 +20,8 @@
 @media(min-width:768px){.locations-grid{grid-template-columns:minmax(240px,.7fr) minmax(0,1.45fr);gap:24px}.map-stage.is-loaded{height:460px}}
 @media(min-width:768px) and (max-width:899px){.location-context{grid-template-columns:1fr}}
 @media(max-width:767px){.map-stage.is-loaded{height:360px}.locations-toolbar{display:grid;grid-template-columns:1fr 1fr;gap:10px}.locations-toolbar .button{font-size:.8125rem;padding:10px 12px;min-height:48px}.locations-toolbar .wa-mini{grid-column:1/-1;justify-self:start}.map-placeholder{flex-wrap:wrap;padding:16px 18px;gap:12px 14px}.map-placeholder svg{width:36px;height:36px}.map-placeholder .button{width:100%}.map-heading{padding:14px 18px}.map-heading span{font-size:.625rem}.location-context{grid-template-columns:1fr;gap:16px;padding:16px}.map-feedback{align-items:flex-start;flex-direction:column}.location-context-copy h3{font-size:1.3rem}}
+
+/* Ventana de marcador con varios locales (direcciones y rutas por local). */
+.site-popup .location-address{color:var(--ink);font-size:.8125rem;line-height:1.45;margin:6px 0 8px}
+.site-popup .location-address strong{font-size:.8125rem}
+.site-popup .site-action{display:inline-flex;min-height:44px;padding:6px 12px;font-size:.8125rem;margin-right:6px}

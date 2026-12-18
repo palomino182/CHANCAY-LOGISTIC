@@ -1,7 +1,7 @@
 /* Configuración comercial centralizada.
-   1. `promotions`: beneficios por solución (Draft 01.3). Propuesta NO autorizada. No activar
+   1. `promotions`: beneficios por solución. Propuesta NO autorizada. No activar
       sin aprobación y condiciones completas. Fechas con hora y zona, por ejemplo -05:00 (Lima).
-   2. `activation` (Draft 01.6): barra comercial permanente de index.html y etica.html.
+   2. `activation`: barra comercial permanente de index.html y etica.html.
       Formato y reglas en docs/draft-01.6/campaigns.md. Tras editar: npm run sync y npm run test:activation. */
 (function (root) {
   const promotions = [{
@@ -17,7 +17,7 @@
     label: 'Atención comercial',
     quote: { label: 'Solicitar cotización', shortLabel: 'Cotizar', href: '#contacto' },
     whatsappLabel: 'WhatsApp',
-    /* Mensajes contextuales aprobados por Marketing (Draft 01.6). `whatsapp` es una clave de
+    /* Mensajes contextuales aprobados por Marketing. `whatsapp` es una clave de
        config.whatsappMessages; `unit` precarga el servicio en el formulario de cotización. */
     contexts: {
       general: { message: '¡Cotiza tu servicio logístico ahora!', whatsapp: 'general' },

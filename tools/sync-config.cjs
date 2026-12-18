@@ -44,11 +44,9 @@ function render(source, page) {
     return `<a${attributes}>${label ? escape(contact.texts[label[1]]) : content}</a>`;
   });
   html = html.replace(/<a\b([^>]*data-official-path="([^"]*)"[^>]*)>/g, (_, attributes, relative) => `<a${attributes.replace(/\s+href="[^"]*"/, '')} href="${escape(new URL(relative, config.company.website).href)}">`);
-  if (page.file === 'index.html') html = html.replace(/<title>[^<]+<\/title>/, `<title>${escape(config.company.name)} | Soluciones logísticas integrales — Draft ${config.version}</title>`);
-  else html = html.replace(/(<title>[^<|]+\| )[^<]+(<\/title>)/, `$1${escape(config.company.name)} — Draft ${config.version}$2`);
+  if (page.file === 'index.html') html = html.replace(/<title>[^<]+<\/title>/, `<title>${escape(config.company.name)} | Soluciones logísticas integrales</title>`);
+  else html = html.replace(/(<title>[^<|]+\| )[^<]+(<\/title>)/, `$1${escape(config.company.name)}$2`);
   html = html.replace(/(<meta property="og:title" content=")CHANCAY LOGISTIC/, `$1${escape(config.company.name)}`);
-  html = html.replace(/Draft 0[\d.]+/g, `Draft ${config.version}`);
-  html = html.replace(/(data-version-label>)[^<]*/g, `$1${escape(config.versionLabel)}`);
   return html;
 }
 

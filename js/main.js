@@ -1,4 +1,4 @@
-/* Draft 01.4–01.6: interacciones del navegador, compartidas por index.html y etica.html.
+/* Interacciones del navegador, compartidas por index.html y etica.html.
    Sin persistencia ni envío por red. */
 (() => {
   'use strict';
@@ -81,7 +81,7 @@
       status.hidden = false; status.focus(); form.reset(); attempted = false; fields.forEach(field => field.removeAttribute('aria-invalid'));
     });
   }
-  /* Draft 01.6: la barra comercial ya funciona desde el HTML estático (mensaje general y enlaces).
+  /* La barra comercial ya funciona desde el HTML estático (mensaje general y enlaces).
      Su comportamiento dinámico (contexto, campañas, analítica) se carga tras el evento load para no
      competir con la portada en la ruta crítica. */
   function loadActivationBar() {

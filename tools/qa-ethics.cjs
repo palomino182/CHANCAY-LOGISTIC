@@ -1,4 +1,4 @@
-/* Draft 01.5: QA de la página de Ética y Protección de la Información.
+/* QA de la página de Ética y Protección de la Información.
    Los documentos, certificaciones y canales «ficticios» solo existen como fixtures en esta
    prueba (interceptando js/ethics-data.js); el catálogo entregado no los contiene. */
 const { chromium } = require('playwright');
@@ -8,7 +8,7 @@ const fs = require('node:fs');
 const config = require('../js/config.js');
 const data = require('../js/ethics-data.js');
 const BASE = 'http://127.0.0.1:4173';
-const OUT = 'docs/draft-01.6';
+const OUT = 'docs/qa';
 const PRIVATE = 'PRIVATE_QA_DO_NOT_CAPTURE';
 (async () => {
   const browser = await chromium.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true });

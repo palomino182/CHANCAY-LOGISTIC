@@ -1,4 +1,4 @@
-/* Draft 01.6 — Barra de activación comercial permanente (index.html y etica.html).
+/* Barra de activación comercial permanente (index.html y etica.html).
    Núcleo puro (navegador y Node/sync): contexto por sección, campañas vigentes y prioridad.
    Navegador: estabilización del contexto, intención del visitante, supresión durante el
    formulario y el menú móvil, impresiones locales (≥ 1 s) y foco de teclado nunca oculto.
@@ -222,8 +222,14 @@
   mobile.addEventListener('change', () => { if (!mobile.matches) { suppressedBy.clear(); bar.classList.remove('is-suppressed'); scheduleImpression(); } });
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { render(); scheduleImpression(); } else clearTimeout(impressionTimer); });
 
-  /* WCAG 2.4.11: el elemento con foco nunca queda debajo de las franjas persistentes. */
+  /* WCAG 2.4.11: el elemento con foco nunca queda debajo de las franjas persistentes.
+     Con puntero pulsado no se desplaza: el elemento ya es visible y moverlo entre
+     pointerdown y pointerup haría que el clic se perdiera (p. ej. la casilla de consentimiento). */
+  let pointerDown = false;
+  document.addEventListener('pointerdown', () => { pointerDown = true; }, true);
+  ['pointerup', 'pointercancel'].forEach(type => document.addEventListener(type, () => { pointerDown = false; }, true));
   document.addEventListener('focusin', event => {
+    if (pointerDown) return;
     const el = event.target; if (!(el instanceof Element) || el.closest('.header, [data-activation-bar]')) return;
     const rect = el.getBoundingClientRect(); if (!rect.height) return;
     const top = header ? Math.max(0, header.getBoundingClientRect().bottom) : 0;

@@ -1,4 +1,4 @@
-/* Draft 01.5: renderizado de la página de Ética desde js/ethics-data.js. Funciones puras,
+/* Renderizado de la página de Ética desde js/ethics-data.js. Funciones puras,
    compartidas por el navegador y tools/sync-config.cjs. Nada sin confirmar se publica. */
 (function (root) {
   const escape = text => String(text).replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');

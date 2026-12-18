@@ -1,4 +1,4 @@
-/* Draft 01.4: canales oficiales derivados de js/config.js. Funciones puras, compartidas
+/* Canales oficiales derivados de js/config.js. Funciones puras, compartidas
    por el navegador y por tools/sync-config.cjs. Ningún canal sin confirmar se publica. */
 (function (root) {
   const escape = text => String(text).replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');

@@ -1,6 +1,6 @@
-/* Propuestas comerciales, no planes ni tarifas. Draft 01.4: textos de acción unificados;
+/* Propuestas comerciales, no planes ni tarifas. Textos de acción unificados;
    solo la propuesta destacada usa fotografía (las demás, icono) para no repetir imágenes. Los servicios son referencias
-   al catálogo de Draft 01.2; no duplicar sus definiciones en este archivo. */
+   al catálogo de services-data.js; no duplicar sus definiciones en este archivo. */
 (function (root) {
   const solutions = [
     {

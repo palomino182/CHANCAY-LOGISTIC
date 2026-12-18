@@ -1,4 +1,4 @@
-/* Draft 01.4: QA de conversión, canales, analítica local y video bajo demanda.
+/* QA de conversión, canales, analítica local y video bajo demanda.
    WhatsApp se intercepta localmente (ningún mensaje se envía). El video de sede es un
    fixture ficticio inyectado solo en esta prueba; el catálogo entregado no contiene videos. */
 const { chromium } = require('playwright');
@@ -25,7 +25,7 @@ const text = href => new URL(href).searchParams.get('text');
   const events = () => page.evaluate(() => window.__events);
   const popup = async locator => { const next = context.waitForEvent('page'); await locator.click(); const tab = await next; await tab.waitForLoadState(); await tab.close(); };
 
-  /* 1. Draft 01.6: la barra comercial sustituye al botón flotante; WhatsApp siempre accesible. */
+  /* 1. La barra comercial sustituye al botón flotante; WhatsApp siempre accesible. */
   assert.equal(await page.locator('.wa-float').count(), 0);
   const fab = page.locator('[data-activation-whatsapp]');
   assert.equal(await fab.isVisible(), true);
@@ -136,6 +136,6 @@ const text = href => new URL(href).searchParams.get('text');
   checks.push('Video por sede: portada con botón y duración, sin precarga ni descarga antes del clic, sin autoplay; play/ended contados una vez por sede; fuentes externas rechazadas (solo foto).');
 
   assert.deepEqual(errors, []);
-  fs.writeFileSync('docs/draft-01.6/conversion-qa-results.json', JSON.stringify({ date: '2026-12-16', browser: await browser.version(), passed: true, checks, axe: axeResults, events: eventsSample, videoFixture: 'Ficticio, solo en QA; el catálogo entregado no contiene videos.' }, null, 2));
+  fs.writeFileSync('docs/qa/conversion-qa-results.json', JSON.stringify({ date: '2026-12-16', browser: await browser.version(), passed: true, checks, axe: axeResults, events: eventsSample, videoFixture: 'Ficticio, solo en QA; el catálogo entregado no contiene videos.' }, null, 2));
   await browser.close(); console.log(checks.map(c => '✓ ' + c).join('\n'));
 })().catch(error => { console.error(error); process.exit(1); });

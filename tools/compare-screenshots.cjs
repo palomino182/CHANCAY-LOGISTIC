@@ -1,16 +1,14 @@
 /* Compone capturas comparativas «antes | después» a la misma escala, con rótulos.
-   Uso: node tools/compare-screenshots.cjs <dir-antes> <dir-después>, rutas relativas a
-   docs/draft-<versión>, p. ej. ../draft-01.4/screenshots/before-01.3 screenshots/after-01.4.
-   Sin argumentos usa la comparación del Draft 01.4. */
+   Uso: node tools/compare-screenshots.cjs <dir-antes> <dir-después>, rutas relativas a docs/,
+   p. ej. draft-01.4/screenshots/before-01.3 draft-01.4/screenshots/after-01.4. */
 const sharp = require('sharp');
 const fs = require('node:fs');
 const path = require('node:path');
-const version = require('../js/config.js').version;
-const [beforeArg = '../draft-01.4/screenshots/before-01.3', afterArg = '../draft-01.4/screenshots/after-01.4'] = process.argv.slice(2);
-const base = path.join('docs', `draft-${version}`);
+const [beforeArg = 'draft-01.4/screenshots/before-01.3', afterArg = 'draft-01.4/screenshots/after-01.4'] = process.argv.slice(2);
+const base = 'docs';
 const dirs = [path.join(base, beforeArg), path.join(base, afterArg)];
 const heights = dir => require(path.resolve(dir, '..', '..', `heights-${path.basename(dir)}.json`)).results;
-const titles = dirs.map(dir => 'Draft ' + path.basename(dir).replace(/^.*-/, ''));
+const titles = dirs.map(dir => path.basename(dir));
 const before = heights(dirs[0]);
 const after = heights(dirs[1]);
 (async () => {
