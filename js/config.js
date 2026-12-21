@@ -4,7 +4,7 @@
    Las direcciones, fotos y videos de cada sede viven en js/sites-data.js. */
 (function (root) {
   const config = {
-    version: '1.0',
+    version: '1.1',
     company: {
       name: 'CHANCAY LOGISTIC',
       ruc: '20613814702',
@@ -40,7 +40,6 @@
       site: 'Hola, me gustaría recibir información sobre la {site} de Chancay Logistic y su disponibilidad para mi operación. Me gustaría solicitar una cotización.',
       units: {
         almacenes: 'Hola, estoy interesado en el servicio de almacenamiento de Chancay Logistic. Me gustaría solicitar información y una cotización.',
-        deposito: 'Hola, estoy interesado en el servicio de depósito temporal de Chancay Logistic. Me gustaría solicitar información y una cotización.',
         transporte: 'Hola, estoy interesado en el servicio de transporte de carga de Chancay Logistic. Me gustaría solicitar información y una cotización.',
         aduanas: 'Hola, estoy interesado en el servicio de agencia de aduanas y comercio exterior de Chancay Logistic. Me gustaría solicitar información y una cotización.'
       }

@@ -114,8 +114,8 @@
   const impressions = new Set(); const suppressedBy = new Set();
 
   /* Ubicación: la sección que cruza una línea al 40 % de la ventana. En móvil también la tarjeta
-     de unidad, pero solo si es la única en esa línea: en la cuadrícula 2×2 una fila muestra dos
-     servicios y no hay un contexto claro (se usa la intención explícita o el mensaje general).
+     de unidad, pero solo si es la única en esa línea (cuadrícula de una columna); si una fila
+     mostrara varios servicios no habría un contexto claro (intención explícita o mensaje general).
      En escritorio y tablet, las unidades solo cambian el mensaje por interacción intencional. */
   const scopes = [...document.querySelectorAll('main section[id], main article[id]')];
   function locate() {

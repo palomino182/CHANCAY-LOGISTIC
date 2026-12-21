@@ -26,12 +26,11 @@ form{padding:36px}
 .hero-image{object-position:center 48%}
 }
 
-@media(max-width:767px){.unit-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:767px){.unit-grid{grid-template-columns:1fr}}
 @media(min-width:768px) and (max-width:1099px){.unit-grid{gap:12px}.unit-card{padding:18px}.unit-actions{flex-direction:column;align-items:flex-start;gap:0}}
 @media(max-width:1099px){
 .metrics{grid-template-columns:repeat(3,auto)}
 .metrics .metrics-link{grid-column:1/-1;justify-self:start;text-align:left;padding:14px 0 0;margin-top:14px;border-top:1px solid #ffffff2e;width:100%;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px}
-.metrics-link small{margin-top:0}
 }
 
 @media(max-width:767px){html{scroll-padding-top:86px}
@@ -63,7 +62,6 @@ section[id],article[id]{scroll-margin-top:86px}
 .unit-card h3{font-size:1.05rem;margin-top:10px}
 .unit-card>p:not(.eyebrow){font-size:.75rem}
 .unit-card summary{font-size:.75rem}
-.unit-actions{flex-direction:column;align-items:flex-start;gap:0}
 .units-heading{padding-top:26px}
 .about-copy .lead{font-size:1.1rem}
 .contact-grid{gap:28px}

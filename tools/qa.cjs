@@ -24,7 +24,7 @@ const assert = require('node:assert/strict');
  await page.locator('[data-service="Transporte"]').click();assert.equal(await page.locator('#service').inputValue(),'Transporte');
  await page.locator('.submit').click();assert.equal(await page.locator('[aria-invalid="true"]').count(),5);
  await page.locator('#name').fill('Prueba local');await page.locator('#company').fill('Empresa de prueba');await page.locator('#email').fill('no-valido');await page.locator('#phone').fill('abc');await page.locator('#consent').check();await page.locator('.submit').click();assert.equal(await page.locator('[aria-invalid="true"]').count(),2);
- await page.locator('#email').fill('prueba@example.com');await page.locator('#phone').fill('999999999');await page.locator('.submit').click();assert.match(await page.locator('#form-status').innerText(),/no han sido enviados/);assert.equal(await page.locator('#name').inputValue(),'');
+ await page.locator('#email').fill('prueba@example.com');await page.locator('#phone').fill('999999999');await page.locator('.submit').click();assert.match(await page.locator('#form-status').innerText(),/Tu solicitud está lista/);assert.equal(await page.locator('#name').inputValue(),'');
  assert.equal(await page.locator('[data-site="oquendo"]').count(),0,'Solo sedes confirmadas');for(const key of ['chorrillos','ate']){await page.locator(`[data-site="${key}"]`).click();assert.equal(await page.locator(`[data-site="${key}"]`).getAttribute('aria-pressed'),'true');}
  await page.locator('#transporte summary').click();assert.equal(await page.locator('#transporte details').getAttribute('open'),'');
  await page.emulateMedia({reducedMotion:'reduce'});assert.equal(await page.evaluate(()=>getComputedStyle(document.documentElement).scrollBehavior),'auto');

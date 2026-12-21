@@ -13,7 +13,7 @@ const units = require('../js/services-data.js').businessUnits;
 const { activation } = require('../js/promotions-data.js');
 const activationBar = require('../js/activation-bar.js');
 const rootDir = path.resolve(__dirname, '..');
-const partial = name => fs.readFileSync(path.join(rootDir, 'partials', `${name}.html`), 'utf8').replace(/^<!--[\s\S]*?-->\n/, '').trimEnd();
+const partial = name => fs.readFileSync(path.join(rootDir, 'partials', `${name}.html`), 'utf8').replace(/^<!--[\s\S]*?-->\r?\n/, '').trimEnd();
 const pages = [
   { file: 'index.html', home: '', current: null },
   { file: 'etica.html', home: 'index.html', current: 'ethics' }

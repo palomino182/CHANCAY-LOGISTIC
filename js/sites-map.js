@@ -147,7 +147,7 @@
       whatsapp.dataset.companyLink = 'whatsapp'; whatsapp.dataset.waContext = 'site'; whatsapp.dataset.siteId = site.id;
       whatsapp.setAttribute('aria-label', `Consultar por WhatsApp sobre ${site.name} (nueva pestaña)`); copy.append(whatsapp);
     }
-    copy.append(el('small', '', hasVideo(site) ? 'Video y fotografía institucionales.' : 'Fotografía del sitio oficial. Asociación a la sede por confirmar.')); context.append(copy);
+    copy.append(el('small', '', hasVideo(site) ? 'Video y fotografía institucionales.' : 'Fotografía referencial.')); context.append(copy);
   }
   function updateSelection() {
     list.classList.toggle('is-all', !selectedId);
@@ -167,19 +167,24 @@
     if (located.length) map.fitBounds(allPoints().map(({ point }) => [point.latitude, point.longitude]), { padding: [45, 45], maxZoom: settings.siteZoom, animate: false });
     else map.setView(settings.overviewCenter, settings.overviewZoom, { animate: false });
   }
-  function focusSelected() {
+  /* Selección desde la lista: el mapa encuadra la sede y resalta sus marcadores, sin ventana
+     (dirección y rutas ya están en la tarjeta). Al pulsar un marcador se abre su ventana, igual
+     en todas las sedes, sin reencuadrar (reencuadrar cerraba la ventana en sedes con varios marcadores). */
+  function focusSelected(marker) {
     if (!map) return;
     const site = sites.find(item => item.id === selectedId);
-    if (site && isLocated(site)) {
+    if (marker) marker.openPopup();
+    else if (site && isLocated(site)) {
       const group = markers.get(site.id) || [];
-      if (group.length > 1) { map.closePopup(); map.fitBounds(pointsOf(site).map(point => [point.latitude, point.longitude]), { padding: [60, 60], maxZoom: settings.siteZoom, animate: !reducedMotion() }); }
-      else { const point = pointsOf(site)[0]; map.setView([point.latitude, point.longitude], settings.siteZoom, { animate: !reducedMotion() }); group[0]?.openPopup(); }
+      map.closePopup();
+      if (group.length > 1) map.fitBounds(pointsOf(site).map(point => [point.latitude, point.longitude]), { padding: [60, 60], maxZoom: settings.siteZoom, animate: !reducedMotion() });
+      else { const point = pointsOf(site)[0]; map.setView([point.latitude, point.longitude], settings.siteZoom, { animate: !reducedMotion() }); }
     }
     else { map.closePopup(); fitAll(); }
     updateSelection();
   }
-  function selectSite(id) {
-    selectedId = id; updateSelection(); focusSelected();
+  function selectSite(id, marker) {
+    selectedId = id; updateSelection(); focusSelected(marker);
     const site = sites.find(item => item.id === id);
     $('#selection-status').textContent = site ? `${site.name} seleccionada. ${isLocated(site) ? 'Ubicación verificada.' : 'Sin marcador ni indicaciones hasta validar sus coordenadas.'}` : 'Vista de todas las sedes.';
   }
@@ -248,13 +253,13 @@
           const popup = el('div', 'site-popup'); popup.append(el('strong', '', site.name));
           popup.append(...(group.some(point => point.address) ? addressNodes(site, group) : [el('p', '', site.zone)]), ...makeDirections(site, group), consultLink(site));
           marker.bindPopup(popup, { autoPan: true, autoPanPadding: [24, 24], closeButton: true, maxWidth: 260 }); /* la ventana completa queda dentro del mapa */
-          marker.on('click', () => selectSite(site.id)); marker.addTo(map);
+          marker.on('click', () => selectSite(site.id, marker)); marker.addTo(map);
           markers.set(site.id, [...(markers.get(site.id) || []), marker]);
           const markerElement = marker.getElement();
           markerElement?.setAttribute('role', 'button');
           markerElement?.setAttribute('aria-label', `Seleccionar ${label}`);
           markerElement?.addEventListener('keydown', event => {
-            if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); event.stopPropagation(); selectSite(site.id); }
+            if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); event.stopPropagation(); selectSite(site.id, marker); }
           });
           marker.on('popupopen', () => marker.getPopup().getElement()?.querySelector('.leaflet-popup-close-button')?.setAttribute('aria-label', 'Cerrar información de la sede'));
         }

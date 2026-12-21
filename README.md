@@ -1,11 +1,13 @@
-# CHANCAY LOGISTIC — Sitio web corporativo · v1.0
+# CHANCAY LOGISTIC — Sitio web corporativo · v1.1
 
 Sitio estático (HTML, CSS y JavaScript sin frameworks) con dos páginas:
 
 - `index.html`: portada, soluciones logísticas integradas, unidades de negocio, selector de servicios, sedes con mapa, nosotros y contacto.
 - `etica.html`: ética, protección de la información y Política de Privacidad oficial.
 
-No tiene backend, cookies, rastreadores externos ni recogida de datos personales. El formulario de cotización es demostrativo: no envía datos.
+No tiene backend, cookies, rastreadores externos ni recogida de datos personales. El formulario de cotización valida los datos y redacta la solicitud; el visitante la envía desde su propio correo (al correo comercial) o WhatsApp (al número comercial), definidos en `js/config.js`. El sitio no transmite ni guarda esos datos.
+
+El mapa de sedes (OpenStreetMap) se carga solo cuando el visitante pulsa «Cargar mapa»: hasta entonces no hay conexiones externas.
 
 ## Estructura
 
@@ -60,7 +62,7 @@ Antes de abrir el sitio a buscadores, con el dominio oficial definido:
 
 - quitar `<meta name="robots" content="noindex, nofollow">` de las dos páginas;
 - cambiar `robots.txt` (hoy `Disallow: /`);
-- conectar el formulario a un envío real, si se aprueba.
+- usar URL absolutas del dominio en `og:image` y añadir `canonical`/`og:url`.
 
 ## Documentación
 

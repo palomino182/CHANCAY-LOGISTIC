@@ -73,12 +73,12 @@ const expectedWa = id => contact.message(activation.contexts[id].whatsapp);
   assert.equal(ctx('corporate-landing', { sectionId: 'soluciones' }), 'general');
   assert.equal(ctx('corporate-landing', { sectionId: 'soluciones', intentUnit: 'transporte' }), 'transporte');
   assert.equal(ctx('corporate-landing', { sectionId: 'soluciones', specificId: 'aduanas', intentUnit: 'transporte' }), 'aduanas');
-  assert.equal(ctx('corporate-landing', { sectionId: 'selector-soluciones', intentUnit: 'deposito' }), 'deposito');
+  assert.equal(ctx('corporate-landing', { sectionId: 'selector-soluciones', intentUnit: 'almacenes' }), 'almacenes');
   assert.equal(ctx('corporate-landing', {}), 'general');
   assert.equal(ctx('ethics', { sectionId: 'pilares', intentUnit: 'transporte' }), 'ethics');
   /* Textos aprobados, sin promesas, dentro del límite de dos líneas. */
   assert.deepEqual(Object.fromEntries(Object.entries(activation.contexts).map(([k, v]) => [k, v.message])), {
-    general: '¡Cotiza tu servicio logístico ahora!', almacenes: '¿Necesitas espacio de almacenamiento?', deposito: 'Consulta nuestras soluciones de depósito temporal',
+    general: '¡Cotiza tu servicio logístico ahora!', almacenes: '¿Necesitas espacio de almacenamiento?',
     transporte: 'Cotiza el transporte de tu próxima carga', aduanas: 'Recibe asesoría para tus operaciones aduaneras', sedes: 'Consulta nuestra infraestructura y disponibilidad',
     ethics: '¿Necesitas una solución logística? Conversemos' });
   for (const item of Object.values(activation.contexts)) { assert.ok(item.message.length <= core.LIMITS.text); assert.equal(/minutos|gratis|descuento|garantiz/i.test(item.message), false); }
@@ -190,7 +190,7 @@ const intersects = (a, b) => a.left < b.right && b.left < a.right && a.top < b.b
     await waitCtx(d, 'general'); await record('general');
     await place(d, '#soluciones-integradas'); await d.waitForTimeout(600); assert.equal(await ctxOf(d), 'general');
     await place(d, '#soluciones'); await d.waitForTimeout(600); assert.equal(await ctxOf(d), 'general');
-    for (const id of ['#almacenes', '#deposito', '#aduanas']) { const box = await d.locator(id).boundingBox(); await d.mouse.move(box.x + box.width / 2, box.y + box.height / 2); await d.waitForTimeout(250); }
+    for (const id of ['#almacenes', '#transporte', '#aduanas']) { const box = await d.locator(id).boundingBox(); await d.mouse.move(box.x + box.width / 2, box.y + box.height / 2); await d.waitForTimeout(250); }
     await d.waitForTimeout(500); assert.equal(await ctxOf(d), 'general', 'Pasar el cursor no cambia el mensaje');
     const before = await d.evaluate(() => ({ h: document.documentElement.scrollHeight, y: scrollY, bar: document.querySelector('[data-activation-bar]').getBoundingClientRect().height, card: document.querySelector('#aduanas').getBoundingClientRect().top }));
     await d.locator('#transporte summary').click(); await waitCtx(d, 'transporte'); await record('transporte');
@@ -198,24 +198,23 @@ const intersects = (a, b) => a.left < b.right && b.left < a.right && a.top < b.b
     const after = await d.evaluate(() => ({ h: document.documentElement.scrollHeight, y: scrollY, bar: document.querySelector('[data-activation-bar]').getBoundingClientRect().height, card: document.querySelector('#aduanas').getBoundingClientRect().top }));
     assert.deepEqual(after, before, 'El cambio de mensaje no mueve la página');
     await d.locator('#almacenes summary').click(); await waitCtx(d, 'almacenes'); await record('almacenes'); await d.locator('#almacenes summary').click();
-    await d.locator('#deposito summary').click(); await waitCtx(d, 'deposito'); await record('deposito'); await d.locator('#deposito summary').click();
     await place(d, '#sedes'); await waitCtx(d, 'sedes'); await record('sedes');
     await place(d, '#nosotros'); await waitCtx(d, 'general');
     await place(d, '#contacto'); await d.waitForTimeout(600); assert.equal(await ctxOf(d), 'general', 'Contacto usa el mensaje general');
-    await place(d, '#soluciones'); await waitCtx(d, 'deposito'); // la intención explícita se conserva en la sección de servicios
+    await place(d, '#soluciones'); await waitCtx(d, 'almacenes'); // la intención explícita se conserva en la sección de servicios
     await d.locator('#specific-service-selector > summary').click(); await place(d, '#selector-soluciones');
     await d.waitForSelector('#need-customs-import'); await d.locator('label[for="need-customs-import"]').click();
     await waitCtx(d, 'aduanas'); await record('aduanas');
     assert.ok(await d.evaluate(() => window.__cls) < 0.01, 'Sin desplazamientos de diseño');
     await d.close();
 
-    /* Móvil: sección visible con estabilización; cuadrícula 2×2 → sin servicio único → general. */
+    /* Móvil: sección visible con estabilización; cuadrícula de una columna → la tarjeta visible fija el contexto. */
     const mctx = await context({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
     const m = await open(mctx);
     await waitCtx(m, 'general');
     await place(m, '#sedes'); await waitCtx(m, 'sedes');
     await place(m, '#nosotros'); await waitCtx(m, 'general');
-    await place(m, '#almacenes'); await m.waitForTimeout(700); assert.equal(await ctxOf(m), 'general', 'Fila con dos servicios: sin contexto claro');
+    await place(m, '#almacenes'); await waitCtx(m, 'almacenes');
     await m.locator('#aduanas summary').tap(); await waitCtx(m, 'aduanas');
     /* Desplazamiento rápido: no hay cambios intermedios; solo el destino final. */
     await place(m, '#inicio'); await waitCtx(m, 'general');
@@ -225,10 +224,10 @@ const intersects = (a, b) => a.left < b.right && b.left < a.right && a.top < b.b
     assert.deepEqual(await m.evaluate(() => window.__changes), ['sedes'], 'Un único cambio tras estabilizarse');
     assert.ok(await m.evaluate(() => window.__cls) < 0.01);
     await m.close();
-    /* Mecanismo de tarjeta única (si la cuadrícula fuera de una columna). */
-    const single = await open(mctx); await single.addStyleTag({ content: '.unit-grid{grid-template-columns:1fr!important}' });
-    await place(single, '#transporte'); await waitCtx(single, 'transporte');
-    await place(single, '#deposito'); await waitCtx(single, 'deposito'); await single.close();
+    /* Si una fila mostrara dos servicios (cuadrícula de dos columnas), no hay contexto claro → general. */
+    const single = await open(mctx); await single.addStyleTag({ content: '.unit-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}' });
+    await place(single, '#sedes'); await waitCtx(single, 'sedes');
+    await place(single, '#almacenes'); await waitCtx(single, 'general'); await single.close();
 
     /* Ética: mensaje sobrio en cualquier posición y ancho. */
     for (const width of [1440, 390]) {
@@ -238,7 +237,7 @@ const intersects = (a, b) => a.left < b.right && b.left < a.right && a.top < b.b
       waByContext.ethics = waText(b.wa); await e.close();
     }
     await mctx.close(); await ctx.close();
-    checks.push('Mensajes por sección: inicio, soluciones, nosotros y contacto → general; sedes → sedes; servicios por interacción intencional (detalle de la unidad o selector), nunca por pasar el cursor; la intención se conserva al volver a servicios; móvil con estabilización (un solo cambio tras un desplazamiento rápido por 8 secciones); en la cuadrícula 2×2 no hay un servicio claro y se usa el mensaje general; mecanismo de tarjeta única verificado; ética con su mensaje en todas las secciones; sin desplazamientos de diseño (CLS < 0,01).');
+    checks.push('Mensajes por sección: inicio, soluciones, nosotros y contacto → general; sedes → sedes; servicios por interacción intencional (detalle de la unidad o selector), nunca por pasar el cursor; la intención se conserva al volver a servicios; móvil con estabilización (un solo cambio tras un desplazamiento rápido por 8 secciones); en la cuadrícula de una columna la tarjeta visible fija el mensaje; con dos servicios en una fila se usa el general; ética con su mensaje en todas las secciones; sin desplazamientos de diseño (CLS < 0,01).');
     checks.push(`WhatsApp por contexto: ${Object.keys(waByContext).length} mensajes verificados contra js/config.js (general, almacenes, depósito, transporte, aduanas, sedes y ética → general).`);
   }
 
@@ -463,7 +462,7 @@ const intersects = (a, b) => a.left < b.right && b.left < a.right && a.top < b.b
     await ctx.close();
     const mctx = await context({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
     const m = await open(mctx); await waitCtx(m, 'general'); await stage(m, '390-1-inicio');
-    await place(m, '#soluciones'); await m.locator('#deposito summary').tap(); await waitCtx(m, 'deposito'); await m.locator('#deposito summary').tap(); await stage(m, '390-2-deposito');
+    await place(m, '#soluciones'); await place(m, '#transporte'); await waitCtx(m, 'transporte'); await stage(m, '390-2-transporte');
     await place(m, '#sedes'); await waitCtx(m, 'sedes'); await stage(m, '390-3-sedes');
     await place(m, '#contacto'); await m.locator('#company').focus(); await stage(m, '390-4-formulario-barra-retirada');
     await m.evaluate(() => { document.activeElement.blur(); scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }); }); await stage(m, '390-5-pie');

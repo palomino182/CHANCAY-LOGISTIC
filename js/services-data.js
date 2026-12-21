@@ -40,11 +40,10 @@
         enabled: true, availability: 'commercial-validation-required', modalities: [], subservices: [], landing: null, channels: ['whatsapp', 'quote'],
         availabilityNote: 'Servicio propuesto por Marketing. Disponibilidad, entidad prestadora, condiciones y alcance por confirmar.' }
     ],
-    /* Unidades de negocio de la cuadrícula compacta (#almacenes, #deposito,
+    /* Unidades de negocio de la cuadrícula compacta (#almacenes,
        #transporte, #aduanas). El id coincide con el ancla y con config.whatsappMessages.units. */
     businessUnits: [
       { id: 'almacenes', title: 'Almacenes', businessUnitId: 'warehousing', icon: 'warehouse', quoteFormValue: 'Almacenes' },
-      { id: 'deposito', title: 'Depósito temporal', businessUnitId: 'temporary-deposit', icon: 'container', quoteFormValue: 'Depósito temporal' },
       { id: 'transporte', title: 'Transporte', businessUnitId: 'transport', icon: 'truck', quoteFormValue: 'Transporte' },
       { id: 'aduanas', title: 'Agencia de aduanas', businessUnitId: 'customs', icon: 'document', quoteFormValue: 'Agencia de aduanas' }
     ],

@@ -67,16 +67,19 @@ const text = href => new URL(href).searchParams.get('text');
   await page.locator('[data-unit="almacenes"][data-quote-cta]').click();
   assert.equal(await page.locator('#service').inputValue(), 'Almacenes');
   await page.locator('.header [data-quote-cta]').click();
-  await page.evaluate(() => { const a = document.querySelector('.unit-card [data-wa-context="units.deposito"]'); a.addEventListener('click', e => e.preventDefault()); a.click(); a.click(); });
+  await page.evaluate(() => { const a = document.querySelector('.unit-card [data-wa-context="units.aduanas"]'); a.addEventListener('click', e => e.preventDefault()); a.click(); a.click(); });
   await page.locator('#name').fill(PRIVATE); await page.locator('#company').fill(PRIVATE); await page.locator('#email').fill('qa@example.com'); await page.locator('#phone').fill('999999999');
   await page.locator('#service').selectOption('Transporte'); await page.locator('#message').fill(PRIVATE); await page.locator('#consent').check();
-  await page.locator('.submit').click(); assert.match(await page.locator('#form-status').innerText(), /no han sido enviados/);
+  await page.locator('.submit').click(); assert.match(await page.locator('#form-status').innerText(), /Tu solicitud está lista/);
+  { const links = await page.locator('#form-status a').evaluateAll(as => as.map(a => [a.textContent, a.href, a.target]));
+    assert.equal(links.length, 2); assert.match(links[0][1], /^mailto:jefecomercial@chancaylogistic\.com\.pe\?subject=/); assert.match(decodeURIComponent(links[0][1]), /Servicio de interés: Transporte/);
+    assert.match(links[1][1], /^https:\/\/wa\.me\/51981317823\?text=/); assert.equal(links[1][2], '_blank'); assert.match(decodeURIComponent(links[1][1]), /Teléfono: 999999999/); }
   const log = await events();
   const find = (name, test = () => true) => log.filter(e => e.eventName === name && test(e));
   assert.equal(find('whatsapp_clicked', e => e.placement === 'activation-bar' && e.activationContext !== null).length, 1);
   assert.equal(find('whatsapp_clicked', e => e.unitId === 'transporte' && e.businessUnitId === 'transport' && e.messageContext === 'units.transporte').length, 1);
   assert.equal(find('whatsapp_clicked', e => e.siteId === 'chorrillos' && e.messageContext === 'site').length, 1);
-  assert.equal(find('whatsapp_clicked', e => e.unitId === 'deposito').length, 1, 'Doble clic deduplicado');
+  assert.equal(find('whatsapp_clicked', e => e.unitId === 'aduanas').length, 1, 'Doble clic deduplicado');
   assert.equal(find('contact_channel_clicked', e => e.channel === 'phone' && e.placement === 'contacto').length, 1);
   assert.equal(find('contact_channel_clicked', e => e.channel === 'email').length, 1);
   assert.equal(find('service_interest', e => e.unitId === 'transporte').length, 1);
@@ -87,7 +90,7 @@ const text = href => new URL(href).searchParams.get('text');
   assert.equal(await page.evaluate(() => localStorage.length + sessionStorage.length + document.cookie.length), 0);
   assert.equal(external.filter(url => !url.startsWith('https://wa.me/')).length, 0);
   assert.equal(external.length, 3);
-  checks.push('Eventos locales de WhatsApp (barra comercial, unidad, sede), teléfono, correo, interés por servicio, cotización y envío demostrativo; doble clic deduplicado; sin datos personales, UTMs, almacenamiento ni red externa (solo 3 navegaciones interceptadas por clic explícito).');
+  checks.push('Eventos locales de WhatsApp (barra comercial, unidad, sede), teléfono, correo, interés por servicio, cotización y envío por correo o WhatsApp del visitante (mensaje redactado, sin servidor); doble clic deduplicado; sin datos personales, UTMs, almacenamiento ni red externa (solo 3 navegaciones interceptadas por clic explícito).');
   const eventsSample = log;
 
   /* 5. Responsive: barra inferior en móvil, WhatsApp solo icono, carril de soluciones, sin desbordes. */

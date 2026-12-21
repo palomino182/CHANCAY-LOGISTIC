@@ -19,7 +19,7 @@
         { id: 'ate-2', name: 'Ate 2', address: 'Av. Esperanza 320, Lima 15491', latitude: -12.023806, longitude: -76.906731, verified: true }
       ],
       services: [], advantages: [], capacities: [],
-      photos: [{ src: 'assets/images/ate.webp', alt: 'Fotografía asociada a Ate en el sitio oficial; ubicación fotográfica por confirmar' }],
+      photos: [{ src: 'assets/images/ate.webp', alt: 'Montacargas en un almacén con racks y mercancía paletizada' }],
       video: null,
       validation: { status: 'partial', address: true, coordinates: true, services: false, capacities: false, coordinateSource: 'Marketing — ubicaciones confirmadas (18/12/2026)', validatedAt: '2026-12-18' },
       publication: 'preview', source: 'Marketing · Draft 01.1; ubicaciones Draft 01.7',
@@ -33,7 +33,7 @@
         { id: 'chorrillos-3', name: 'Chorrillos 3', address: 'Av. Defensores del Morro (Ex-Huay) Mz. Lt 12A13 Lotiz Fundo Villa Baja', latitude: -12.208581, longitude: -76.985823, verified: true }
       ],
       services: [], advantages: [], capacities: [],
-      photos: [{ src: 'assets/images/chorrillos.webp', alt: 'Fotografía asociada a Chorrillos en el sitio oficial; ubicación fotográfica por confirmar' }],
+      photos: [{ src: 'assets/images/chorrillos.webp', alt: 'Grúa reach stacker cargando un contenedor de Chancay Logistic sobre un camión' }],
       video: null,
       validation: { status: 'partial', address: true, coordinates: true, services: false, capacities: false, coordinateSource: 'Marketing — ubicaciones confirmadas (18/12/2026)', validatedAt: '2026-12-18' },
       publication: 'preview', source: 'Marketing · Draft 01.1; ubicaciones Draft 01.7',
@@ -43,7 +43,7 @@
       id: 'oquendo', name: 'Sede Oquendo', legalName: null, zone: 'Callao',
       address: null, latitude: null, longitude: null,
       services: [], advantages: [], capacities: [],
-      photos: [{ src: 'assets/images/oquendo.webp', alt: 'Fotografía asociada a Oquendo en el sitio oficial; ubicación fotográfica por confirmar' }],
+      photos: [{ src: 'assets/images/oquendo.webp', alt: 'Patio de contenedores con grúas reach stacker de Chancay Logistic' }],
       video: null,
       validation: { status: 'pending', address: false, coordinates: false, services: false, capacities: false, coordinateSource: null, validatedAt: null },
       publication: 'hidden' /* Solo se publican sedes con ubicación confirmada por Marketing */, source: 'Marketing · Draft 01.1',

@@ -64,7 +64,7 @@
     const fields = [...form.querySelectorAll('[required]')];
     function validate(field) {
       let error = '';
-      if (field.type === 'checkbox' ? !field.checked : !field.value.trim()) error = field.type === 'checkbox' ? 'Debes marcar el consentimiento para completar la demostración.' : 'Completa este campo.';
+      if (field.type === 'checkbox' ? !field.checked : !field.value.trim()) error = field.type === 'checkbox' ? 'Debes aceptar el tratamiento de datos para enviar tu solicitud.' : 'Completa este campo.';
       else if (field.type === 'email' && !field.validity.valid) error = 'Ingresa un correo válido, por ejemplo nombre@empresa.com.';
       else if (field.type === 'tel' && (!/^[+\d\s().-]+$/.test(field.value) || field.value.replace(/\D/g, '').length < 7 || field.value.replace(/\D/g, '').length > 15)) error = 'Ingresa un teléfono válido de 7 a 15 dígitos.';
       field.setAttribute('aria-invalid', String(Boolean(error))); $(`#${field.id}-error`).textContent = error; return !error;
@@ -77,7 +77,30 @@
       /* Solo identificadores de catálogo: ningún valor escrito por la persona. */
       const unit = window.CHANCAY_SERVICES.businessUnits.find(item => item.quoteFormValue === $('#service').value);
       events.emit('quote_submitted', { placement: 'contacto', unitId: unit?.id, solutionId: $('#solution-id').value || null, serviceId: $('#commercial-service-id').value || null, siteId: $('#inquiry-site').value || null }, 'quote');
-      status.textContent = 'Demostración completada. Los datos no han sido enviados ni guardados. En la versión final, tu solicitud llegará al equipo comercial.';
+      /* Sin servidor: la solicitud se redacta aquí y la persona la envía desde su propio correo o
+         WhatsApp a los canales comerciales confirmados. Este sitio no transmite ni guarda los datos. */
+      const value = id => $(id)?.value.trim() || '';
+      const text = node => (node && !node.closest('[hidden]') ? node.textContent.trim() : '');
+      const lines = [
+        'Solicitud de asesoría comercial', '',
+        `Nombre: ${value('#name')}`, `Empresa: ${value('#company')}`, `Correo: ${value('#email')}`, `Teléfono: ${value('#phone')}`,
+        `Servicio de interés: ${value('#service')}`,
+        ...[['Solución', value('#quote-solution') && $('#quote-solution').selectedOptions[0]?.textContent.trim()], ['Consulta', text($('#commercial-inquiry-label'))], ['Sede', text($('#site-inquiry-label'))]]
+          .filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`),
+        ...(value('#message') ? ['', value('#message')] : [])
+      ];
+      const body = lines.join('\n');
+      const contact = window.ChancayContact;
+      const options = [];
+      if (contact?.email) options.push(['Enviar por correo', `mailto:${contact.email.address}?subject=${encodeURIComponent('Solicitud de asesoría comercial – ' + value('#company'))}&body=${encodeURIComponent(body)}`, false]);
+      if (contact?.whatsapp) options.push(['Enviar por WhatsApp', contact.whatsappUrl(body), true]);
+      status.replaceChildren();
+      const lead = document.createElement('p'); lead.className = 'form-status-title';
+      lead.textContent = options.length ? 'Tu solicitud está lista. Elige cómo enviarla al equipo comercial:' : 'Tu solicitud está lista, pero no hay un canal disponible. Escríbenos por los canales de contacto.';
+      const actions = document.createElement('div'); actions.className = 'form-status-actions';
+      for (const [label, href, external] of options) { const a = document.createElement('a'); a.className = 'button' + (external ? ' button-whatsapp' : ''); a.href = href; a.textContent = label; if (external) { a.target = '_blank'; a.rel = 'noopener'; a.setAttribute('aria-label', label + ' (nueva pestaña)'); } actions.append(a); }
+      const note = document.createElement('p'); note.className = 'form-status-note'; note.textContent = 'Se abrirá tu aplicación con el mensaje redactado para que lo revises antes de enviarlo. Este sitio no guarda tus datos.';
+      status.append(lead, actions, note);
       status.hidden = false; status.focus(); form.reset(); attempted = false; fields.forEach(field => field.removeAttribute('aria-invalid'));
     });
   }

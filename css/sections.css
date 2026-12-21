@@ -18,15 +18,13 @@ h1 span{font-weight:350}
 .metrics .metrics-link{justify-self:end;text-align:right;border-left:0;padding-right:0}
 .metrics-link>a{font-size:.8125rem;font-weight:600;border-bottom:2px solid var(--red);padding-bottom:4px}
 .metrics-link>a:hover{color:#ffbac4}
-.metrics-link small{display:block;font-size:.6875rem;color:#b9c5d3;margin-top:10px}
-.metrics-link small a{text-decoration:underline}
 
 /* Unidades de negocio: cuadrícula compacta que conserva las anclas originales. */
 .units{background:#f2f5f7;padding-top:0}
 .units-heading{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 24px;border-top:var(--border);padding-top:32px;margin-bottom:22px}
 .units-heading h2{font-size:clamp(1.35rem,1.8vw,1.65rem)}
 .units-heading p{font-size:.875rem;color:var(--muted)}
-.unit-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.unit-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .unit-card{display:flex;flex-direction:column;background:#fff;border:var(--border);padding:22px;min-width:0}
 .unit-icon svg{width:30px;height:30px;color:var(--red)}
 .unit-card .eyebrow{font-size:.625rem;margin:14px 0 6px}

@@ -46,6 +46,10 @@ const BASE = 'http://127.0.0.1:4173';
  await page.locator('[data-site="chorrillos"]').click();await page.locator('.site-marker[title*="Chorrillos 1 y Chorrillos 3"]').click();
  const popup=await page.locator('.leaflet-popup-content').innerText();assert.match(popup,/Chorrillos 1/);assert.match(popup,/Chorrillos 3/);assert.equal(await page.locator('.leaflet-popup-content a[href*="google.com/maps/dir"]').count(),2);
  assert.equal(await page.locator('.site-marker.is-selected').count(),1);
+ /* Coherencia entre sedes: elegir en la lista no abre ventana; pulsar cualquier marcador sí, también en Ate (dos marcadores). */
+ await page.locator('#all-sites').click();await page.locator('[data-site="ate"]').click();await page.waitForTimeout(400);assert.equal(await page.locator('.leaflet-popup').count(),0,'Selección desde la lista sin ventana');
+ await page.locator('.site-marker[title="Sede Ate · Ate 2"]').click();await page.waitForTimeout(600);assert.match(await page.locator('.leaflet-popup-content').innerText(),/Ate 2/,'La ventana de Ate queda abierta');assert.equal(await page.locator('.site-marker.is-selected').count(),2);
+ await page.locator('[data-site="chorrillos"]').click();await page.waitForTimeout(400);assert.equal(await page.locator('.leaflet-popup').count(),0);
  await page.locator('[data-site="ate"]').click();await page.locator('[data-view-site="ate"]').click();await page.waitForTimeout(400);assert.equal(await page.locator('.site-marker.is-selected').count(),2);
  const ateVisible=await page.evaluate(()=>{const m=document.querySelector('#sites-map').getBoundingClientRect();return [...document.querySelectorAll('.site-marker.is-selected')].every(x=>{const r=x.getBoundingClientRect();return r.left>=m.left&&r.right<=m.right&&r.top>=m.top&&r.bottom<=m.bottom;});});assert.ok(ateVisible,'Ate 1 y Ate 2 visibles al seleccionar la sede');
  await page.locator('#sedes').screenshot({path:'docs/qa/screenshots/map-real-ate.png'});

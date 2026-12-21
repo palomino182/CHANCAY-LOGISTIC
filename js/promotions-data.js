@@ -22,7 +22,6 @@
     contexts: {
       general: { message: '¡Cotiza tu servicio logístico ahora!', whatsapp: 'general' },
       almacenes: { message: '¿Necesitas espacio de almacenamiento?', whatsapp: 'units.almacenes', unit: 'almacenes', businessUnitId: 'warehousing' },
-      deposito: { message: 'Consulta nuestras soluciones de depósito temporal', whatsapp: 'units.deposito', unit: 'deposito', businessUnitId: 'temporary-deposit' },
       transporte: { message: 'Cotiza el transporte de tu próxima carga', whatsapp: 'units.transporte', unit: 'transporte', businessUnitId: 'transport' },
       aduanas: { message: 'Recibe asesoría para tus operaciones aduaneras', whatsapp: 'units.aduanas', unit: 'aduanas', businessUnitId: 'customs' },
       sedes: { message: 'Consulta nuestra infraestructura y disponibilidad', whatsapp: 'sedes' },
@@ -36,7 +35,7 @@
         default: 'general',
         sections: {
           inicio: 'general', 'soluciones-integradas': 'general', soluciones: 'intent',
-          almacenes: 'almacenes', deposito: 'deposito', transporte: 'transporte', aduanas: 'aduanas',
+          almacenes: 'almacenes', transporte: 'transporte', aduanas: 'aduanas',
           'selector-soluciones': 'intent', sedes: 'sedes', nosotros: 'general', contacto: 'general'
         }
       },
@@ -56,7 +55,7 @@
          priority: 10,                          // mayor número = mayor prioridad
          pages: ['corporate-landing', 'ethics'],
          sections: [],                          // vacío = todas; o ids: ['sedes', 'almacenes']
-         unit: null,                            // opcional: 'almacenes' | 'deposito' | 'transporte' | 'aduanas'
+         unit: null,                            // opcional: 'almacenes' | 'transporte' | 'aduanas'
          quote: { label: 'Solicitar cotización', href: '#contacto' },   // '#seccion' de inicio o https://
          whatsapp: { label: 'WhatsApp', message: 'Hola, me interesa la campaña…' }  // message opcional
        } */

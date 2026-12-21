@@ -42,3 +42,10 @@ footer a[aria-current="page"]{color:#fff}
 .activation-short{display:none}
 .activation-bar a:focus-visible{outline:3px solid var(--navy);outline-offset:2px}
 @media(min-width:768px){:root{--header-offset:var(--activation-h)}html{scroll-padding-top:calc(var(--activation-h) + 116px)}}
+/* Envío del formulario por correo o WhatsApp del visitante (sin servidor). */
+#form-status .form-status-title{font-weight:600;color:var(--ink)}
+.form-status-actions{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 10px}
+.form-status-actions .button{min-height:44px;padding:10px 18px}
+.button.button-whatsapp{background:var(--whatsapp);border-color:var(--whatsapp)}
+.button.button-whatsapp:hover{background:var(--whatsapp-hover);border-color:var(--whatsapp-hover)}
+#form-status .form-status-note{font-size:.75rem;color:var(--muted)}
