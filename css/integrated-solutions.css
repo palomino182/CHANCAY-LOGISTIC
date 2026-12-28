@@ -36,7 +36,8 @@
 .integrated-actions [aria-disabled=true]{opacity:.55;cursor:not-allowed}
 .solution-status{font-size:.85rem}
 .solution-status:empty{display:none}
-.integrated-rest{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.integrated-rest{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+@media(min-width:1280px){.integrated-rest{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .selector-disclosure>summary{padding:22px 0;cursor:pointer;font-size:1.1rem;font-weight:700}
 .selector-disclosure{border-bottom:1px solid #d7dfe8}
 .selector-disclosure .container{width:100%}
@@ -64,4 +65,39 @@
 .integrated-rest{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;margin-inline:calc(var(--gutter)*-1);padding:2px var(--gutter) 12px;scroll-padding-inline:var(--gutter);overscroll-behavior-x:contain}
 .integrated-rest>.integrated-card{flex:0 0 min(84%,330px);scroll-snap-align:start}
 .integrated-rest:focus-visible{outline-offset:-3px}
+}
+
+/* v1.2 · Panel de capacidad (sustituye la tarjeta destacada 360°). Cifras: brochure corporativo, pendientes de validación.
+   Marca: azul marino corporativo, acento rojo, isotipo como sello y marca de agua. La animación solo se activa con JS
+   (clase .is-animated) y se omite con prefers-reduced-motion. */
+.capacity-panel{position:relative;overflow:hidden;isolation:isolate;margin:0 0 20px;background:var(--navy);color:#fff;display:grid;grid-template-columns:1fr 1fr;align-items:start;gap:24px;padding:clamp(28px,4vw,56px);border-top:4px solid var(--red)}
+.capacity-panel:before{content:'';position:absolute;z-index:-1;left:-6%;bottom:-18%;width:min(46%,460px);aspect-ratio:1;background:url(../assets/brand/isotipo-blanco.png) center/contain no-repeat;opacity:.05}
+.capacity-copy .eyebrow{display:flex;align-items:center;gap:12px}
+.capacity-copy .eyebrow:before{content:'';width:32px;height:2px;background:var(--red)}
+.capacity-panel h3{font-size:clamp(1.7rem,3vw,2.75rem);font-weight:300;line-height:1.14;letter-spacing:-.02em;color:#fff;max-width:600px}
+.capacity-panel h3 strong{font-weight:700;display:block}
+.capacity-stack{width:100%;height:auto;overflow:visible}
+.capacity-stack-wide{max-width:560px;justify-self:end;margin-top:clamp(56px,8vw,110px)}
+.capacity-stack-tall{display:none}
+.capacity-stack text{fill:#fff;font-family:var(--font)}
+.box-body{fill:rgba(255,255,255,.04);stroke:#fff;stroke-width:1.5}
+.box-rib{stroke:#fff;stroke-opacity:.35;stroke-width:1}
+.box-corner{fill:#fff;fill-opacity:.85}
+.box-brand .box-body{fill:var(--red);stroke:var(--red)}
+.box-brand .box-rib{stroke-opacity:.45}
+.box-crane line{stroke:#fff;stroke-opacity:.55;stroke-width:1.5}
+.box-crane rect{fill:none;stroke:#fff;stroke-opacity:.7;stroke-width:1.5}
+.stack-ground{stroke:var(--red);stroke-width:3}
+.box-value{font-size:30px;font-weight:600}
+.box-label{font-size:13px;letter-spacing:.04em;fill:#d5dde7}
+.box-brand .box-label{fill:#fff}
+@media(max-width:899px){.capacity-panel{grid-template-columns:1fr}.capacity-stack-wide{justify-self:center;margin-top:24px}.capacity-panel:before{width:70%;bottom:-10%}}
+@media(max-width:599px){.capacity-stack-wide{display:none}.capacity-stack-tall{display:block;margin-top:8px}}
+@media(prefers-reduced-motion:no-preference){
+.capacity-panel.is-animated .capacity-copy{opacity:0;transform:translateY(16px)}
+.capacity-panel.is-animated .stack-ground{stroke-dasharray:1;stroke-dashoffset:1}
+.capacity-panel.is-animated .box{opacity:0;transform:translateY(-90px)}
+.capacity-panel.is-visible .capacity-copy{opacity:1;transform:none;transition:opacity .7s ease,transform .7s ease}
+.capacity-panel.is-visible .stack-ground{stroke-dashoffset:0;transition:stroke-dashoffset .8s ease .1s}
+.capacity-panel.is-visible .box{opacity:1;transform:none;transition:opacity .35s ease calc(.5s + var(--d)*.45s),transform .9s cubic-bezier(.3,1.35,.5,1) calc(.5s + var(--d)*.45s)}
 }

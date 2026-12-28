@@ -28,7 +28,7 @@
       quoteFormValue: 'Agencia de aduanas', validation: 'commercial-entity-validation-required', landing: null
     },
     {
-      id: 'integral-360', title: 'Logística Integral 360°', enabled: true, featured: true, icon: 'route',
+      id: 'integral-360', title: 'Logística Integral 360°', enabled: true, featured: false, icon: 'route',
       eyebrow: 'Una visión de principio a fin',
       description: 'Centraliza la conversación sobre tu cadena logística. Una propuesta coordinada para conectar cada etapa de tu operación.',
       serviceRefs: [{ serviceId: 'customs-import' }, { serviceId: 'transport-distribution', subserviceId: 'transport' }, { serviceId: 'warehousing' }, { serviceId: 'transport-distribution', subserviceId: 'distribution' }],
