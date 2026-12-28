@@ -4,7 +4,7 @@
    Las direcciones, fotos y videos de cada sede viven en js/sites-data.js. */
 (function (root) {
   const config = {
-    version: '1.1',
+    version: '1.2',
     company: {
       name: 'CHANCAY LOGISTIC',
       ruc: '20613814702',
@@ -23,13 +23,16 @@
       emails: [
         { id: 'commercial', label: 'Correo comercial', address: 'jefecomercial@chancaylogistic.com.pe', primary: true, confirmed: true, source: 'Marketing · Draft 01.1' }
       ],
-      // Pendientes de Marketing: completar url y cambiar confirmed a true para publicarlas.
+      /* Redes y canales oficiales. Se publica solo lo que tiene url https, confirmed: true y
+         enabled: true. Cabecera de escritorio: desde 1440 px todas; entre 1280 y 1439 px solo las de
+         `header: true`. El menú móvil y el pie muestran todas. El orden aquí es el orden en la web. */
       social: [
-        { id: 'linkedin', label: 'LinkedIn', url: null, confirmed: false },
-        { id: 'facebook', label: 'Facebook', url: null, confirmed: false },
-        { id: 'instagram', label: 'Instagram', url: null, confirmed: false },
-        { id: 'youtube', label: 'YouTube', url: null, confirmed: false },
-        { id: 'tiktok', label: 'TikTok', url: null, confirmed: false }
+        { id: 'instagram', label: 'Instagram', icon: 'instagram', url: 'https://www.instagram.com/chancaylogistic/', enabled: true, header: true, confirmed: true, source: 'Linktree oficial (linktr.ee/chancayloogistic), entregado por el usuario el 28/12/2026' },
+        { id: 'linkedin', label: 'LinkedIn', icon: 'linkedin', url: 'https://www.linkedin.com/company/chancay-logistic-sac/', enabled: true, header: true, confirmed: true, source: 'Linktree oficial, 28/12/2026' },
+        { id: 'facebook', label: 'Facebook', icon: 'facebook', url: 'https://www.facebook.com/profile.php?id=61588915862543', enabled: true, header: true, confirmed: true, source: 'Linktree oficial, 28/12/2026 (destino permanente del enlace de compartir facebook.com/share/1JqNZ1Kfok)' },
+        { id: 'youtube', label: 'YouTube', icon: 'youtube', url: 'https://www.youtube.com/@ChancayLogistic', enabled: true, header: false, confirmed: true, source: 'Linktree oficial, 28/12/2026' },
+        { id: 'tiktok', label: 'TikTok', icon: 'tiktok', url: 'https://www.tiktok.com/@chancaylogistic', enabled: true, header: false, confirmed: true, source: 'Linktree oficial, 28/12/2026' },
+        { id: 'whatsapp-channel', label: 'Canal de WhatsApp', icon: 'whatsapp', url: 'https://www.whatsapp.com/channel/0029Vb9W0C3FnSz1obS5PD0q', enabled: true, header: false, confirmed: true, source: 'Linktree oficial («Canal de difusión»), 28/12/2026' }
       ]
     },
     /* Mensajes predefinidos de WhatsApp. Siempre los envía el visitante, tras revisarlos.

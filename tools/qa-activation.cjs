@@ -132,7 +132,7 @@ const intersects = (a, b) => a.left < b.right && b.left < a.right && a.top < b.b
       const s = await p.evaluate(version => {
         const b = document.querySelector('[data-activation-bar]');
         return { tag: b.tagName, label: b.getAttribute('aria-label'), next: b.nextElementSibling.className, inHeader: Boolean(b.closest('.header')), parent: b.parentElement.tagName,
-          nav: [...document.querySelectorAll('#navigation a')].map(a => a.textContent.trim()), legacy: document.querySelectorAll('.draft-bar, .wa-float').length,
+          nav: [...document.querySelectorAll('#navigation > a')].map(a => a.textContent.trim()), legacy: document.querySelectorAll('.draft-bar, .wa-float').length,
           draft: /\bdraft\b|borrador/i.test(document.body.innerText + document.title) };
       }, config.version);
       assert.deepEqual([s.tag, s.label, s.next, s.inHeader, s.parent], ['ASIDE', 'Atención comercial', 'header', false, 'BODY']);

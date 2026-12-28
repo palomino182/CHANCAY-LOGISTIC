@@ -27,7 +27,8 @@ function render(source, page) {
   for (const name of ['header', 'footer']) block(`partial:${name}`, partial(name).replaceAll('{{home}}', page.home).replaceAll('{{ethicsCurrent}}', page.current === 'ethics' ? ' aria-current="page"' : ''));
   block('activation-bar', activationBar.markup(activation, contact, icons, escape, page.current || 'corporate-landing', page.home));
   block('contact-channels', contact.channelsHtml());
-  block('social-links', contact.socialHtml());
+  block('social-links', contact.socialHtml('footer'));
+  block('social-header', contact.socialHtml('icons'));
   for (const [name, content] of Object.entries(ethics.blocks)) block(name, content);
   html = html.replace(/<(section|div)\b([^>]*\bdata-ethics-section="(\w+)"[^>]*)>/g, (_, tag, attributes, name) => `<${tag}${attributes.replace(/\shidden(?:="[^"]*")?/, '')}${ethics.sections[name] ? '' : ' hidden'}>`);
   /* Iconos decorativos estáticos (js/icons.js), presentes también sin JavaScript. */

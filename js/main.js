@@ -9,7 +9,7 @@
   /* Canales oficiales desde js/config.js (el HTML estático ya los trae vía npm run sync). */
   function initCorporate() {
     document.querySelectorAll('[data-contact-channels]').forEach(node => { node.innerHTML = contact.channelsHtml(); });
-    document.querySelectorAll('[data-social-links]').forEach(node => { node.innerHTML = contact.socialHtml(); });
+    document.querySelectorAll('[data-social-links]').forEach(node => { node.innerHTML = contact.socialHtml(node.dataset.socialLinks); });
     document.querySelectorAll('[data-company-text]').forEach(node => { node.textContent = contact.texts[node.dataset.companyText]; });
     document.querySelectorAll('[data-company-link]').forEach(node => {
       if (node.dataset.channelId || node.dataset.siteId) return; // enlaces con canal o sede concretos ya resueltos
@@ -39,7 +39,7 @@
       const key = link.dataset.companyLink;
       if (key === 'whatsapp') events.emit('whatsapp_clicked', { placement, messageContext: link.dataset.waContext || 'general', unitId: link.dataset.unit, siteId: link.dataset.siteId }, 'whatsapp');
       else if (key === 'phone' || key === 'email') events.emit('contact_channel_clicked', { placement }, key);
-      else if (link.dataset.companySocial) events.emit('contact_channel_clicked', { placement, socialNetwork: link.dataset.companySocial }, 'social');
+      else if (link.dataset.companySocial) events.emit('contact_channel_clicked', { placement: link.closest('nav.is-open') ? 'mobile-menu' : placement, socialNetwork: link.dataset.companySocial }, 'social');
       else if (link.matches('[data-quote-cta], [data-site-inquiry]')) events.emit('quote_clicked', { placement, unitId: link.dataset.unit, siteId: link.dataset.siteInquiry }, 'quote');
       else if (link.dataset.documentId || link.dataset.certificationId) events.emit('document_opened', { placement, documentId: link.dataset.documentId, certificationId: link.dataset.certificationId });
       else if (link.dataset.ethicsChannel) events.emit('ethics_channel_clicked', { placement });

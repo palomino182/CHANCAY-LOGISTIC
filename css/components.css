@@ -49,3 +49,14 @@ footer a[aria-current="page"]{color:#fff}
 .button.button-whatsapp{background:var(--whatsapp);border-color:var(--whatsapp)}
 .button.button-whatsapp:hover{background:var(--whatsapp-hover);border-color:var(--whatsapp-hover)}
 #form-status .form-status-note{font-size:.75rem;color:var(--muted)}
+/* Redes sociales (js/config.js → contact.social). Iconos lineales discretos, sin widgets ni scripts de terceros. */
+.social-svg{width:20px;height:20px;flex-shrink:0}
+.header-social{display:flex;align-items:center;gap:2px}
+.header-social:empty,.footer-social:empty{display:none}
+nav a.social-icon{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;color:var(--muted);transition:color var(--transition)}
+nav a.social-icon:hover{color:var(--red)}
+.footer-social{margin-top:22px}
+.footer-social .social-links{display:grid;grid-template-columns:repeat(2,max-content);gap:0 20px;margin-top:0}
+.footer-grid .social-links>a.social-link{display:inline-flex;align-items:center;gap:8px;min-height:36px}
+.social-link .social-svg{width:18px;height:18px}
+footer a:focus-visible{outline-color:#fff}

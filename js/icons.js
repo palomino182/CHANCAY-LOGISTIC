@@ -22,7 +22,13 @@
     'doc-check': 'M7 3h8l4 4v14H5V3h2 M14 3v5h5 M9 14l2 2 4-4',
     award: 'M12 15a6 6 0 1 0 0-12 6 6 0 0 0 0 12Z M8.5 13.9 7 21l5-3 5 3-1.5-7.1',
     message: 'M4 5h16v11H9l-5 4Z M8 9h8 M8 12h5',
-    external: 'M14 4h6v6 M20 4l-9 9 M18 14v6H4V6h6'
+    external: 'M14 4h6v6 M20 4l-9 9 M18 14v6H4V6h6',
+    /* Redes sociales: glifos reconocibles de cada plataforma en el mismo trazo lineal (base Feather, MIT). */
+    instagram: 'M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5Z M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37Z M17.5 6.5h.01',
+    linkedin: 'M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6Z M2 9h4v12H2Z M4 2a2 2 0 1 1 0 4 2 2 0 0 1 0-4Z',
+    facebook: 'M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3Z',
+    youtube: 'M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33A2.78 2.78 0 0 0 3.4 19c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.25 29 29 0 0 0-.46-5.33Z M9.75 15.02l5.75-3.27-5.75-3.27Z',
+    tiktok: 'M15 2v13.5a4.5 4.5 0 1 1-4.5-4.5 M15 2c.5 3 2.7 5.3 6 5.8'
   };
   const markup = (name, className = 'icon') => `<svg class="${className}" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="${paths[name] || paths.document}"/></svg>`;
   function element(name, className = 'icon') {

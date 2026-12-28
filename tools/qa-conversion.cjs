@@ -49,13 +49,20 @@ const text = href => new URL(href).searchParams.get('text');
   checks.push('Mensajes por unidad (incluido el ejemplo de Marketing para transporte), sedes, cada sede y soluciones; mensaje general en portada, contacto, pie y barra comercial.');
 
   /* 3. Sin datos no confirmados ni estados «próximamente». */
-  assert.equal(await page.locator('[data-company-social]').count(), 0);
-  assert.equal(await page.locator('.social-links').isVisible(), false);
+  /* Redes oficiales (Linktree): 6 en el pie («Síguenos»), 3 iconos en la cabecera ≥1280 px; enlaces seguros y etiquetados. */
+  { const social = await page.locator('footer [data-company-social]').evaluateAll(as => as.map(a => [a.dataset.companySocial, a.target, a.rel, a.getAttribute('aria-label'), a.href]));
+    assert.deepEqual(social.map(s => s[0]), ['instagram', 'linkedin', 'facebook', 'youtube', 'tiktok', 'whatsapp-channel']);
+    for (const [, target, rel, label, href] of social) { assert.equal(target, '_blank'); assert.equal(rel, 'noopener noreferrer'); assert.match(label, /de Chancay Logistic \(nueva pestaña\)$/); assert.match(href, /^https:\/\/www\.(instagram|linkedin|facebook|youtube|tiktok|whatsapp)\.com\//); }
+    assert.equal(await page.locator('footer .footer-social h2').innerText(), 'Síguenos');
+    assert.deepEqual(await page.locator('.header-social a').evaluateAll(as => as.filter(a => a.offsetParent).map(a => a.dataset.companySocial)), ['instagram', 'linkedin', 'facebook', 'youtube', 'tiktok', 'whatsapp-channel'], 'Todas en cabecera ≥1440 px');
+    await page.setViewportSize({ width: 1366, height: 900 });
+    assert.deepEqual(await page.locator('.header-social a').evaluateAll(as => as.filter(a => a.offsetParent).map(a => a.dataset.companySocial)), ['instagram', 'linkedin', 'facebook'], 'Solo las principales entre 1280 y 1439 px');
+    await page.setViewportSize({ width: 1440, height: 900 }); }
   assert.equal(await page.locator('.site-play, video').count(), 0);
   assert.equal(/pr[oó]ximamente/i.test(await page.locator('body').innerText()), false);
   assert.equal(await page.locator('#site-context .site-media img').count(), 1);
   assert.equal(await page.locator('.channel-card').count(), 3);
-  checks.push('Redes sociales sin URL confirmada no se publican; sin video oficial solo se muestra la fotografía, sin botones inactivos ni mensajes de «próximamente».');
+  checks.push('Redes sociales oficiales publicadas (6 en el pie, 3 iconos en cabecera de escritorio) con target _blank y rel noopener noreferrer; sin video oficial solo se muestra la fotografía, sin botones inactivos ni mensajes de «próximamente».');
 
   /* 4. Analítica local: eventos, contexto, sin duplicados ni datos personales. */
   await popup(fab);
