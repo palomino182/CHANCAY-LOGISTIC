@@ -74,3 +74,20 @@ footer{background:var(--navy-dark);color:#c2cbd6;padding-top:44px}
 .footer-grid a:hover,.footer-bottom a:hover{color:white;text-decoration:underline}
 .footer-bottom{display:flex;flex-direction:column;gap:12px;border-top:1px solid #304056;padding-block:20px;font-size:.6875rem}
 .footer-bottom>div{display:flex;flex-wrap:wrap;gap:20px}
+
+/* v1.2 · Fondo rotativo del hero: fundido + zoom lento. El texto y los botones no cambian. */
+.hero-slides{position:absolute;inset:0;z-index:-2;overflow:hidden}
+.hero-slide{opacity:0;transition:opacity 1.4s ease}
+.hero-slide.is-active{opacity:1}
+.hero-slides-controls{display:flex;align-items:center;gap:14px;margin-top:36px}
+.hero-pause{width:36px;height:36px;border:1px solid #ffffff80;background:#07162a66;color:#fff;display:inline-flex;align-items:center;justify-content:center;padding:0}
+.hero-pause span{width:10px;height:12px;border-inline:3px solid currentColor}
+.hero-pause[aria-pressed=true] span{width:0;height:0;border-style:solid;border-width:6px 0 6px 10px;border-color:transparent transparent transparent currentColor}
+.hero-pause:hover{border-color:#fff}
+.hero-dots{display:flex;gap:4px}
+.hero-dots button{width:28px;height:36px;border:0;background:none;padding:0;position:relative}
+.hero-dots button:after{content:'';position:absolute;left:4px;right:4px;top:50%;height:3px;margin-top:-1.5px;background:#ffffff66;transition:background .3s}
+.hero-dots button:hover:after{background:#ffffffb3}
+.hero-dots button[aria-current=true]:after{background:var(--red)}
+@media(prefers-reduced-motion:no-preference){.hero-slide.is-active{animation:hero-zoom 9s ease-out both}}
+@keyframes hero-zoom{from{transform:scale(1)}to{transform:scale(1.06)}}
