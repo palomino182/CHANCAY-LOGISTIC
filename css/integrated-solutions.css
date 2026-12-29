@@ -101,3 +101,22 @@
 .capacity-panel.is-visible .stack-ground{stroke-dashoffset:0;transition:stroke-dashoffset .8s ease .1s}
 .capacity-panel.is-visible .box{opacity:1;transform:none;transition:opacity .35s ease calc(.5s + var(--d)*.45s),transform .9s cubic-bezier(.3,1.35,.5,1) calc(.5s + var(--d)*.45s)}
 }
+
+/* v1.2 · Splash de marca en las tarjetas de soluciones (ver integrated-solutions.js). */
+.integrated-rest>.integrated-card{position:relative;transition:transform .35s cubic-bezier(.3,1.3,.5,1),box-shadow .35s ease}
+.card-pop{position:absolute;z-index:3;top:-58px;right:22px;width:150px;pointer-events:none}
+.card-pop img{position:relative;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border:3px solid #fff;border-radius:6px;box-shadow:0 14px 30px -10px rgba(7,22,42,.55);opacity:0;transform:translateY(28px) scale(.7) rotate(-6deg);transition:opacity .3s ease,transform .5s cubic-bezier(.3,1.5,.5,1)}
+.card-burst{position:absolute;left:50%;top:50%;width:250px;height:250px;margin:-125px 0 0 -125px;overflow:visible}
+.card-burst line{stroke-width:3;stroke-linecap:round;stroke-dasharray:.45 1;stroke-dashoffset:.45;opacity:0}
+.card-burst circle{opacity:0;transform-box:fill-box;transform-origin:center}
+.integrated-rest>.integrated-card:hover,.integrated-rest>.integrated-card:focus-within,.integrated-rest>.integrated-card.is-popped{z-index:2;transform:translateY(-6px);box-shadow:0 0 0 2px var(--red),0 22px 44px -22px rgba(200,16,46,.55)}
+.integrated-card:hover .card-pop img,.integrated-card:focus-within .card-pop img,.integrated-card.is-popped .card-pop img{opacity:1;transform:rotate(-3deg)}
+@media(prefers-reduced-motion:no-preference){
+.integrated-card:hover .card-burst line,.integrated-card:focus-within .card-burst line,.integrated-card.is-popped .card-burst line{animation:burst-line .7s cubic-bezier(.2,.7,.3,1) calc(.08s + var(--i)*.04s) both}
+.integrated-card:hover .card-burst circle,.integrated-card:focus-within .card-burst circle,.integrated-card.is-popped .card-burst circle{animation:burst-dot .8s ease-out calc(.15s + var(--i)*.05s) both}
+}
+@keyframes burst-line{0%{opacity:1;stroke-dashoffset:.45}70%{opacity:1}100%{opacity:0;stroke-dashoffset:-1}}
+@keyframes burst-dot{0%{opacity:0;transform:scale(0)}30%{opacity:1;transform:scale(1.2)}100%{opacity:0;transform:scale(.6) translateY(-6px)}}
+@media(prefers-reduced-motion:reduce){.integrated-rest>.integrated-card,.card-pop img{transition:none}}
+/* Carril horizontal (≤1024 px): espacio arriba para que la foto no quede recortada por el scroll. */
+@media(max-width:1024px){.integrated-rest{padding-top:58px!important;margin-top:-38px}.card-pop{top:-46px;right:16px;width:118px}}

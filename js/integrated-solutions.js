@@ -4,6 +4,22 @@
   const solutions = window.CHANCAY_SOLUTIONS.filter(s => s.enabled && catalog.resolve(s.serviceRefs).length);
   const selected = new Map(solutions.map(s => [s.id, catalog.resolve(s.serviceRefs)]));
   const make = (tag, className, text) => { const el = document.createElement(tag); if (className) el.className = className; if (text) el.textContent = text; return el; };
+  /* v1.2 · «Splash» de marca: miniatura que emerge de la tarjeta con un destello de trazos rojo/azul.
+     Escritorio: al pasar el cursor o enfocar. Táctil: cuando la tarjeta queda centrada en pantalla. Decorativo. */
+  const burst = (() => {
+    const colors = ['var(--red)', 'var(--navy)', '#6b85a6'], parts = [];
+    for (let i = 0; i < 14; i++) {
+      const a = i / 14 * Math.PI * 2 + (i % 2 ? .12 : 0), r1 = 46 + (i % 3) * 4, r2 = r1 + 26 + (i % 4) * 9;
+      parts.push(`<line pathLength="1" style="stroke:${colors[i % 3]};--i:${i % 4}" x1="${(Math.cos(a) * r1).toFixed(1)}" y1="${(Math.sin(a) * r1).toFixed(1)}" x2="${(Math.cos(a) * r2).toFixed(1)}" y2="${(Math.sin(a) * r2).toFixed(1)}"/>`);
+      if (i % 2 === 0) parts.push(`<circle style="fill:${colors[(i + 1) % 3]};--i:${i % 4}" cx="${(Math.cos(a + .22) * (r2 + 6)).toFixed(1)}" cy="${(Math.sin(a + .22) * (r2 + 6)).toFixed(1)}" r="${2 + i % 3}"/>`);
+    }
+    return `<svg class="card-burst" viewBox="-110 -110 220 220" aria-hidden="true" focusable="false">${parts.join('')}</svg>`;
+  })();
+  function pop(s) {
+    const wrap = make('div', 'card-pop'); wrap.setAttribute('aria-hidden', 'true'); wrap.innerHTML = burst;
+    const img = make('img'); img.src = s.image; img.alt = ''; img.loading = 'lazy'; img.decoding = 'async'; img.width = 300; img.height = 225;
+    wrap.append(img); return wrap;
+  }
   const emit = (event, s, channel = null) => window.ChancayCommercialEvents.emit(event, {solutionId:s.id, serviceRefs:selected.get(s.id)}, channel);
   const context = document.querySelector('#solution-inquiry');
   const chooser = document.querySelector('#quote-solution');
@@ -28,6 +44,7 @@
   solutions.sort((a,b) => Number(b.featured)-Number(a.featured)).forEach(s => {
     const article = make('article', `integrated-card${s.featured ? ' integrated-feature' : ''}`); article.dataset.solution = s.id;
     if (s.featured) { const photo = make('img', 'integrated-photo'); photo.src = s.image; photo.alt = s.imageAlt; photo.loading = 'lazy'; photo.decoding = 'async'; photo.width = 1254; photo.height = 1254; article.append(photo); }
+    if (!s.featured && s.image) article.append(pop(s));
     const body = make('div', 'integrated-copy');
     if (!s.featured) body.append(window.CHANCAY_ICONS.element(s.icon, 'integrated-icon'));
     body.append(make('p','eyebrow',s.eyebrow));
@@ -49,6 +66,10 @@
     actions.append(q,wa); body.append(actions,status); article.append(body); (s.featured ? root : rest).append(article); update(); observer.observe(article);
   });
   root.append(rest);
+  if (matchMedia('(hover: none)').matches && 'IntersectionObserver' in window) {
+    const popper = new IntersectionObserver(entries => entries.forEach(e => e.target.classList.toggle('is-popped', e.isIntersecting)), {threshold: 0.85});
+    rest.querySelectorAll('.integrated-card').forEach(card => popper.observe(card));
+  }
   let campaignState = null;
   let campaignTimer;
   function promotions() {
