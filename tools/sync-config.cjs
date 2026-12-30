@@ -16,7 +16,8 @@ const rootDir = path.resolve(__dirname, '..');
 const partial = name => fs.readFileSync(path.join(rootDir, 'partials', `${name}.html`), 'utf8').replace(/^<!--[\s\S]*?-->\r?\n/, '').trimEnd();
 const pages = [
   { file: 'index.html', home: '', current: null },
-  { file: 'etica.html', home: 'index.html', current: 'ethics' }
+  { file: 'etica.html', home: 'index.html', current: 'ethics' },
+  { file: 'chorrillos-3.html', home: 'index.html', current: 'virtual-tour-chorrillos-3' }
 ];
 for (const unit of units) if (!config.whatsappMessages.units[unit.id]) console.warn(`Unidad sin mensaje de WhatsApp propio: ${unit.id} (se usará el general).`);
 
@@ -38,9 +39,10 @@ function render(source, page) {
     if (attributes.includes('data-channel-id=')) return match; // tarjetas generadas: ya contienen su canal concreto
     const label = attributes.match(/data-company-label="([^"]+)"/);
     const context = attributes.match(/data-wa-context="([^"]+)"/);
+    const waSite = attributes.match(/data-wa-site="([^"]+)"/);
     attributes = attributes.replace(/\s(?:href="[^"]*"|hidden(?:="[^"]*")?)/g, '');
     let href = contact.links[key];
-    if (key === 'whatsapp' && href) href = contact.whatsappUrl(contact.message(context ? context[1] : 'general'));
+    if (key === 'whatsapp' && href) href = contact.whatsappUrl(contact.message(context ? context[1] : 'general', waSite ? { site: waSite[1] } : {}));
     attributes += href ? ` href="${escape(href)}"` : ' hidden';
     return `<a${attributes}>${label ? escape(contact.texts[label[1]]) : content}</a>`;
   });

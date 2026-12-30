@@ -18,6 +18,8 @@
       const messages = config.whatsappMessages;
       let text = typeof context === 'string' && context.startsWith('units.') ? messages.units[context.slice(6)] : messages[context];
       if (context === 'site' && !vars.site) text = messages.sedes;
+      if (['tour', 'tourArea', 'tourYard'].includes(context) && !vars.site) text = messages.general;
+      if (context === 'tourArea' && !vars.area) text = messages.tour;
       if (typeof text !== 'string' || !text.trim()) text = messages.general;
       return text.replace(/\{(\w+)\}/g, (_, key) => vars[key] ?? '');
     }

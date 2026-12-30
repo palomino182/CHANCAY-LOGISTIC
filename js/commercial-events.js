@@ -10,7 +10,7 @@
   const commercial = new Set(['service_selected', 'storage_mode_selected', 'solution_viewed', 'solution_selected', 'associated_services_selected', 'promotion_clicked']);
   /* Intención y canales sin servicio obligatorio. */
   const generic = new Set(['whatsapp_clicked', 'quote_clicked', 'quote_submitted', 'contact_channel_clicked', 'service_interest', 'site_video_played', 'site_video_completed', 'document_opened', 'ethics_channel_clicked', 'activation_bar_impression']);
-  const pages = { 'corporate-landing': '/', ethics: '/etica.html' };
+  const pages = { 'corporate-landing': '/', ethics: '/etica.html', 'virtual-tour-chorrillos-3': '/chorrillos-3.html' };
   const emptyCatalog = { services: [], storageModalities: [], businessUnits: [], page: { id: 'corporate-landing', path: '/' } };
   const conversions = new Set(['whatsapp_clicked', 'quote_clicked', 'quote_submitted', 'contact_channel_clicked']); // el canal ético no es una conversión comercial
   const channels = new Set(['whatsapp', 'quote', 'phone', 'email', 'social']);
@@ -36,7 +36,7 @@
     const site = window.CHANCAY_SITES?.find(item => item.id === siteId && ['preview', 'published'].includes(item.publication)) || null;
     const network = window.CHANCAY_CONFIG.contact.social.find(item => item.id === socialNetwork && item.confirmed === true) || null;
     const units = Object.keys(window.CHANCAY_CONFIG.whatsappMessages.units);
-    const context = ['general', 'sedes', 'site', 'campaign'].includes(messageContext) || (typeof messageContext === 'string' && messageContext.startsWith('units.') && units.includes(messageContext.slice(6))) ? messageContext : null;
+    const context = ['general', 'sedes', 'site', 'campaign', 'tour', 'tourArea', 'tourYard'].includes(messageContext) || (typeof messageContext === 'string' && messageContext.startsWith('units.') && units.includes(messageContext.slice(6))) ? messageContext : null;
     const channelId = channels.has(channel) ? channel : null;
     /* Barra comercial: solo campañas que la barra está mostrando y contextos configurados. */
     const activation = window.CHANCAY_ACTIVATION;

@@ -39,7 +39,8 @@
           'selector-soluciones': 'intent', sedes: 'sedes', nosotros: 'general', contacto: 'general'
         }
       },
-      ethics: { default: 'ethics', sections: {} }
+      ethics: { default: 'ethics', sections: {} },
+      'virtual-tour-chorrillos-3': { default: 'ethics', sections: {} }
     },
     /* Campañas: ninguna aprobada. Una campaña vigente sustituye al mensaje contextual.
        Plantilla (copiar dentro del arreglo y completar):

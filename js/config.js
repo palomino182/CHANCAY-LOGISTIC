@@ -41,6 +41,10 @@
       general: 'Hola, me comunico desde la web de Chancay Logistic. Me gustaría recibir información sobre sus soluciones logísticas y solicitar una cotización.',
       sedes: 'Hola, me gustaría conocer la infraestructura y las sedes de Chancay Logistic. Me gustaría solicitar información para mi operación.',
       site: 'Hola, me gustaría recibir información sobre la {site} de Chancay Logistic y su disponibilidad para mi operación. Me gustaría solicitar una cotización.',
+      /* Recorrido virtual 3D (Drafts 01.8 y 01.8.1). {site} = instalación; {area} = nave elegida; tourYard = área a la intemperie. Sin referencias a disponibilidad. */
+      tour: 'Hola, he realizado el recorrido virtual de las instalaciones de {site} y me gustaría recibir información sobre sus servicios de almacenamiento y soluciones logísticas.',
+      tourArea: 'Hola, he realizado el recorrido virtual de las instalaciones de {site}, donde revisé la {area}, y me gustaría recibir información sobre sus servicios de almacenamiento y soluciones logísticas.',
+      tourYard: 'Hola, he explorado las instalaciones de {site} mediante el recorrido virtual y me gustaría recibir información sobre sus soluciones de almacenamiento a la intemperie.',
       units: {
         almacenes: 'Hola, estoy interesado en el servicio de almacenamiento de Chancay Logistic. Me gustaría solicitar información y una cotización.',
         transporte: 'Hola, estoy interesado en el servicio de transporte de carga de Chancay Logistic. Me gustaría solicitar información y una cotización.',

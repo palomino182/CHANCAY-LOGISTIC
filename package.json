@@ -13,6 +13,8 @@
     "measure": "node tools/measure-heights.cjs",
     "test:ethics": "node tools/qa-ethics.cjs",
     "test:activation": "node tools/qa-activation.cjs",
+    "test:tour": "node tools/qa-virtual-tour.cjs",
+    "build:tour": "node tools/build-tour-model.cjs",
     "test:all": "node tools/run-all-tests.cjs"
   },
   "devDependencies": {

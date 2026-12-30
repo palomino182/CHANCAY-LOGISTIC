@@ -315,6 +315,19 @@
     $('#inquiry-site').value = site.id; $('#site-inquiry-label').textContent = site.name; $('#site-inquiry').hidden = false;
     $('#form-status').hidden = true;
   });
+  /* Llegada desde un recorrido virtual (p. ej. chorrillos-3.html): precarga la sede y un motivo de una
+     lista cerrada. Nunca copia texto de la URL al formulario. */
+  (() => {
+    const params = new URLSearchParams(location.search);
+    const site = sites.find(item => item.id === params.get('sede')); if (!site) return;
+    $('#inquiry-site').value = site.id; $('#site-inquiry-label').textContent = site.name; $('#site-inquiry').hidden = false;
+    const point = pointsOf(site).find(item => item.id === params.get('ubicacion'));
+    const place = point?.name || site.name;
+    const reasons = { recorrido: `Realicé el recorrido virtual de ${place} y me gustaría recibir información y una cotización de almacenamiento.`, visita: `Me gustaría coordinar una visita a las instalaciones de ${place}.`, intemperie: `Realicé el recorrido virtual de ${place} y me gustaría recibir información sobre almacenamiento a la intemperie.` };
+    const reason = reasons[params.get('consulta')];
+    if (reason && !$('#message').value) $('#message').value = reason;
+    const service = $('#service'); if (reason && !service.value && [...service.options].some(o => o.value === 'Almacenes')) service.value = 'Almacenes';
+  })();
   $('#clear-site-inquiry').addEventListener('click', () => { $('#inquiry-site').value = ''; $('#site-inquiry').hidden = true; $('#service').focus(); });
   $('#quote-form').addEventListener('reset', () => { $('#site-inquiry').hidden = true; });
   buildList(); updateSelection();

@@ -15,7 +15,7 @@
       if (node.dataset.channelId || node.dataset.siteId) return; // enlaces con canal o sede concretos ya resueltos
       const key = node.dataset.companyLink;
       let href = contact.links[key];
-      if (key === 'whatsapp' && href) href = contact.whatsappUrl(contact.message(node.dataset.waContext || 'general'));
+      if (key === 'whatsapp' && href) href = contact.whatsappUrl(contact.message(node.dataset.waContext || 'general', node.dataset.waSite ? { site: node.dataset.waSite } : {}));
       if (!href) { node.hidden = true; node.removeAttribute('href'); return; }
       node.hidden = false; node.href = href;
       if (node.dataset.companyLabel) node.textContent = contact.texts[node.dataset.companyLabel];

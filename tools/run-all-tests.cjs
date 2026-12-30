@@ -6,7 +6,7 @@ const http = require('node:http');
 const path = require('node:path');
 
 const root = path.resolve(__dirname, '..');
-const suites = ['qa', 'qa-selector', 'qa-solutions', 'qa-conversion', 'qa-map', 'qa-ethics', 'qa-activation'];
+const suites = ['qa', 'qa-selector', 'qa-solutions', 'qa-conversion', 'qa-map', 'qa-ethics', 'qa-activation', 'qa-virtual-tour'];
 const alive = () => new Promise(resolve => {
   http.get('http://127.0.0.1:4173/', res => { res.resume(); resolve(true); }).on('error', () => resolve(false));
 });

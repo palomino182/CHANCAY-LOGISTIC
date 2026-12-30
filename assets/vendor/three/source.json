@@ -1,0 +1,18 @@
+{
+  "version": "r147",
+  "license": "MIT",
+  "copyright": "2010-2022 Three.js Authors",
+  "homepage": "https://threejs.org/",
+  "sources": [
+    {
+      "file": "three.min.js",
+      "origin": "build/three.min.js",
+      "sha256": "f34446bf875b5fb0dcd93819ffe1d9e182d46634ee855f5d904c6c4ac7cdbc95"
+    },
+    {
+      "file": "OrbitControls.js",
+      "origin": "examples/js/controls/OrbitControls.js",
+      "sha256": "b4c6e53f98538535b11fd6655627d47fb5877b3ad972568bff0a7026c4b6d5c4"
+    }
+  ]
+}
